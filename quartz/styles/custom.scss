@@ -53,11 +53,23 @@ header.site-header {
   max-width: none;
 }
 
+// the main content sits in a centered column (--content-max); the side margins are at
+// least --gutter-r on both sides so the column stays centered and clear of the tab
+:root {
+  --content-max: 1120px;
+  --article-max: 720px;
+}
+
 .page > #quartz-body {
   display: block;
   max-width: none;
   margin: 0;
-  padding: 0 var(--gutter-r) 0 var(--gutter-l) !important;
+  padding: 0 max(var(--gutter-r), calc((100% - var(--content-max)) / 2)) !important;
+
+  // phone: narrow gutters, the right one leaves room for the tab
+  @media all and ($mobile) {
+    padding: 0 var(--gutter-r) 0 var(--gutter-l) !important;
+  }
 
   & > .sidebar {
     display: none !important;
@@ -433,9 +445,10 @@ header.site-header {
 
 // ---- article body -------------------------------------------------------------
 // a readable column indented two columns from the left
+// a readable column centered in the content column
 .center > article {
-  max-width: 680px;
-  margin-left: calc((100vw - var(--gutter-l) - var(--gutter-r)) / 12 * 2);
+  max-width: var(--article-max);
+  margin-inline: auto;
   font-size: 16px;
   line-height: 2.05;
 
@@ -499,7 +512,9 @@ header.site-header {
 
 // change log under the article (frontmatter "changelog")
 .changelog-wrapper {
-  max-width: 680px;
+  max-width: var(--article-max);
+  margin-inline: auto !important;
+  box-sizing: border-box;
   border-radius: 0 !important;
 }
 
@@ -510,10 +525,6 @@ header.site-header {
 
   .portal-section {
     margin-top: 3.5rem;
-  }
-
-  .center > article {
-    margin-left: 0;
   }
 
   .data-table > div {
@@ -661,5 +672,12 @@ header.site-header {
 // section heading that introduces the Markdown body (profile NOTES_, event ABOUT_)
 .about-profile > .section-head:last-child,
 .event-overview > .section-head:last-child {
-  margin: 5rem 0 1.5rem;
+  max-width: var(--article-max);
+  margin: 5rem auto 1.5rem;
+}
+
+// blog posts: the heading lines up with the centered body column
+.post-head {
+  max-width: var(--article-max);
+  margin-inline: auto;
 }
