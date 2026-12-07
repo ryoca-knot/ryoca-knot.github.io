@@ -14,19 +14,17 @@ export interface LinkRow {
   big?: boolean
 }
 
-// links.md entries as rows: entries without a url (Discord ID, mail) show their note
+// links.md entries as rows: external links show only "↗"; entries without a url
+// (Discord ID, mail) show their note, since that is the information
 export function linkRowsFrom(links: SiteLink[]): LinkRow[] {
   return links.map((l) => ({
     label: l.label,
     href: l.url,
     external: !!l.url,
     right: l.url ? (
-      <>
-        {l.note && <span class="link-row-note">{l.note}</span>}
-        <span class="link-row-arrow" aria-hidden="true">
-          ↗
-        </span>
-      </>
+      <span class="link-row-arrow" aria-hidden="true">
+        ↗
+      </span>
     ) : (
       <span class="link-row-note">{l.note}</span>
     ),

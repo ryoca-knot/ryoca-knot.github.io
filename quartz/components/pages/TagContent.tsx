@@ -125,10 +125,6 @@ export default ((opts?: Partial<TagContentOptions>) => {
               <PostCard cfg={cfg} current={fileData.slug!} post={p} />
             ))}
           </div>
-          <p class="pager mono">
-            <span>PAGE_01 / 01</span>
-            <span>{posts.length} POSTS</span>
-          </p>
         </div>
       )
     }

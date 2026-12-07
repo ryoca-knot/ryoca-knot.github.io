@@ -27,7 +27,6 @@ export default ((opts: Options) => {
     const home = allFiles.find((f) => f.slug === "index")
     const fm = (home?.frontmatter ?? {}) as Record<string, unknown>
     const name = (fm.name as string | undefined) ?? cfg.pageTitle
-    const reading = fm.reading as string | undefined
     const bio = (fm.bio as string | undefined)?.trim()
     const avatar = joinSegments(
       pathToRoot(current),
@@ -52,7 +51,6 @@ export default ((opts: Options) => {
           <SectionHead left="DATA_" />
           <DataTable
             rows={[
-              ["NAME_", reading ? `${name}（${reading}）` : name],
               ["DESIGNATION_", opts.designation],
               ["BASE_", opts.base],
               ["GENRE_", opts.genre],
@@ -66,7 +64,6 @@ export default ((opts: Options) => {
             ]}
           />
         </section>
-        <SectionHead left="NOTES_" right="MORE ABOUT ME" />
       </div>
     )
   }

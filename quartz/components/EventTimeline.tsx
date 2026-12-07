@@ -9,17 +9,16 @@ function GigTable({ events }: { events: SiteEvent[] }) {
     <table class="rule-table gig-table">
       <thead>
         <tr>
-          <th>DATE</th>
-          <th>EVENT</th>
-          <th>ROLE</th>
-          <th>VENUE</th>
+          <th>DATE_</th>
+          <th>EVENT_</th>
+          <th>VENUE_</th>
         </tr>
       </thead>
       <tbody>
         {events.map((e) => (
           <tr>
-            <td class="mono">{formatEventDate(e.date)}</td>
-            <td class="strong">
+            <td>{formatEventDate(e.date)}</td>
+            <td>
               {e.url ? (
                 <a href={e.url} target="_blank" rel="noopener noreferrer">
                   {e.title}
@@ -29,7 +28,6 @@ function GigTable({ events }: { events: SiteEvent[] }) {
               )}
               {e.note && <span class="gig-note">{e.note}</span>}
             </td>
-            <td class="mono">{e.role ?? ""}</td>
             <td>{e.venue ?? "VRChat"}</td>
           </tr>
         ))}
@@ -69,13 +67,10 @@ export default (() => {
         </section>
 
         <section class="portal-section">
-          <SectionHead left="ARCHIVE_" right={`BY YEAR — ${past.length} GIGS`} />
+          <SectionHead left="ARCHIVE_" right="BY YEAR" />
           {[...byYear.entries()].map(([year, items]) => (
             <div class="gig-year" id={`year-${year}`}>
-              <p class="display gig-year-label">
-                {year}
-                <small class="mono">{items.length} GIGS</small>
-              </p>
+              <p class="display gig-year-label">{year}</p>
               <GigTable events={items} />
             </div>
           ))}

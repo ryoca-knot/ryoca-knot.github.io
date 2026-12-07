@@ -124,8 +124,8 @@ const config: QuartzConfig = {
       // 日本語は見出し・本文とも Noto Sans JP（ポータルのデザイン）。英字の大見出し
       // （Archivo の横長）とイタリック（Instrument Serif）は Head.tsx で別に読み込む
       typography: {
-        header: { name: "Noto Sans JP", weights: [400, 700, 900] },
-        body: { name: "Noto Sans JP", weights: [400, 700, 900], includeItalic: false },
+        header: { name: "Noto Sans JP", weights: [400, 500, 700, 900] },
+        body: { name: "Noto Sans JP", weights: [400, 500, 700, 900], includeItalic: false },
         code: "IBM Plex Mono",
       },
       // secondary はキーカラーの既定値（トップ）。各ページでは、ナビで選択中の項目の色に

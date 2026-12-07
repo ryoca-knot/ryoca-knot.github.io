@@ -1,16 +1,12 @@
-// one mono line under a rule: "[NAME] PORTAL" left, copyright right
+// two quiet mono lines under a rule: "[NAME] PORTAL" and the copyright
 footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px 24px;
+  display: block;
   margin: 4rem 0 0;
   padding: 1.25rem 0 2.5rem;
   border-top: 1px solid var(--lightgray);
   font-family: var(--codeFont);
   font-size: 11px;
-  letter-spacing: 0.04em;
+  line-height: 1.6;
   text-align: left;
 
   & p {

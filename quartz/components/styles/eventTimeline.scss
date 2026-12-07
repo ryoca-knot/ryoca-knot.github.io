@@ -15,36 +15,25 @@
   display: grid;
   grid-template-columns: calc(100% / 12 * 3) minmax(0, 1fr);
   gap: 1rem;
-  padding: 2rem 0;
-  border-bottom: 1px solid var(--lightgray);
-
-  &:last-child {
-    border-bottom: 0;
-  }
+  padding-top: 2.25rem;
 }
 
 .gig-year-label {
   margin: 0;
   font-size: 56px;
-
-  & small {
-    display: block;
-    margin-top: 0.75rem;
-    font-size: 11px;
-    font-stretch: normal;
-    letter-spacing: 0.04em;
-    font-weight: 400;
-    color: var(--gray);
-  }
 }
 
 .gig-table td:first-child {
-  width: 7.5rem;
+  width: 8rem;
+  white-space: nowrap;
+}
+
+.gig-table td:last-child {
+  width: 12rem;
 }
 
 .gig-note {
   display: block;
-  font-weight: 400;
   font-size: 13px;
   color: var(--gray);
 }
@@ -62,7 +51,7 @@
     font-size: 40px;
   }
 
-  // phone: date + event, role and venue under the title
+  // phone: date on the left, event with the venue under it
   .gig-table {
     & thead {
       display: none;
@@ -73,17 +62,19 @@
       grid-template-columns: 6.5rem minmax(0, 1fr);
       grid-template-areas:
         "date title"
-        "date meta";
+        "date venue";
+      padding: 0.7rem 0;
+      border-bottom: 1px solid var(--lightgray);
     }
 
     & td {
+      width: auto !important;
       border: 0 !important;
       padding: 0 !important;
     }
 
     & td:nth-child(1) {
       grid-area: date;
-      width: auto;
     }
 
     & td:nth-child(2) {
@@ -91,18 +82,9 @@
     }
 
     & td:nth-child(3) {
-      display: none;
-    }
-
-    & td:nth-child(4) {
-      grid-area: meta;
+      grid-area: venue;
       font-size: 12px;
       color: var(--gray);
-    }
-
-    & tr {
-      padding: 0.7rem 0;
-      border-bottom: 1px solid var(--lightgray);
     }
   }
 }

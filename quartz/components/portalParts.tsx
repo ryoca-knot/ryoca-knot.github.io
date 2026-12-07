@@ -42,30 +42,22 @@ export function recentPosts(
   return limit ? posts.slice(0, limit) : posts
 }
 
-// One blog card (text only, no thumbnail): date and tags, title, first lines
+// One blog card (text only, no thumbnail): title and date
 export function PostCard(props: {
   cfg: GlobalConfiguration
   current: FullSlug
   post: QuartzPluginData
-  labels?: Record<string, string>
 }) {
   const { cfg, current, post } = props
   const date = getDate(cfg, post)
-  const tags = post.frontmatter?.tags ?? []
-  const label = (t: string) => props.labels?.[t] ?? t.toUpperCase()
   return (
     <a class="post-card" href={resolveRelative(current, post.slug!)}>
-      <span class="post-card-meta">
-        {date && <time datetime={date.toISOString()}>{formatDot(date)}</time>}
-        {tags.map((t) => (
-          <span>#{label(t)}</span>
-        ))}
-      </span>
       <span class="post-card-title">{post.frontmatter?.title}</span>
-      {post.description && <span class="post-card-desc">{post.description}</span>}
-      <span class="post-card-go mono" aria-hidden="true">
-        READ →
-      </span>
+      {date && (
+        <time class="post-card-date" datetime={date.toISOString()}>
+          {formatDot(date)}
+        </time>
+      )}
     </a>
   )
 }

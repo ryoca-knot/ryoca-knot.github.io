@@ -16,11 +16,11 @@ export default ((opts: Options) => {
     const rel = (slug: string) => resolveRelative(fileData.slug!, slug as FullSlug)
     return (
       <section class={classNames(displayClass, "portal-section", "contact-block")} lang="ja">
-        <SectionHead left="CONTACT_" right="BOOKING / INQUIRY" />
+        <SectionHead left="CONTACT_" />
         <p>{opts.text}</p>
         <p class="pill-row">
           <a class="pill pill-key" href={rel(opts.contact.slug)}>
-            {opts.contact.label} <span aria-hidden="true">→</span>
+            {opts.contact.label}
           </a>
           <a class="pill pill-line" href={rel(opts.gigs.slug)}>
             {opts.gigs.label} <span aria-hidden="true">→</span>

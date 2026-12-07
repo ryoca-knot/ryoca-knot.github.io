@@ -54,10 +54,7 @@ interface Options {
 export function Sequencer({ genres }: { genres: Genre[] }) {
   return (
     <div class="sequencer">
-      <div class="section-head">
-        <span>GENRE_</span>
-        <span>16 STEPS</span>
-      </div>
+      <p class="seq-label mono">GENRE_16 STEPS</p>
       {genres.map((g) => (
         <div
           class={classNames(undefined, "seq-row", g.swing ? "swing" : "", g.accent ? "accent" : "")}
@@ -157,22 +154,21 @@ export default ((opts: Options) => {
         {/* 3. event */}
         <section class="portal-section home-event">
           <SectionHead left="TRIFOURLIUM_" right={`ORGANIZED BY ${name.toUpperCase()}`} />
-          <div class="home-event-cols">
-            <div class="home-event-flyer">
-              {opts.event.flyer ? (
+          {/* no flyer yet: the text alone, no empty placeholder box */}
+          <div class={classNames(undefined, "home-event-cols", opts.event.flyer ? "" : "no-flyer")}>
+            {opts.event.flyer && (
+              <div class="home-event-flyer">
                 <img src={joinSegments(pathToRoot(current), opts.event.flyer)} alt="" />
-              ) : (
-                <span class="placeholder mono">FLYER_</span>
-              )}
-            </div>
+              </div>
+            )}
             <div class="home-event-body">
               <h2 class="display">{opts.event.name}</h2>
               <p class="italic">{opts.event.concept}</p>
               {edition && (
                 <p class="home-event-date">
-                  <span class="mono">{upcoming[0] ? "NEXT_" : "LATEST_"}</span>
-                  {formatEventDate(edition.date)} ({weekday(edition.date)}) — {edition.title}
-                  {edition.venue && ` @ ${edition.venue}`}
+                  {formatEventDate(edition.date)} <small>({weekday(edition.date)})</small>
+                  <span class="home-event-rule" aria-hidden="true" />
+                  <small>{edition.title}</small>
                 </p>
               )}
               <a class="pill pill-line" href={rel(opts.event.slug)}>
@@ -188,7 +184,7 @@ export default ((opts: Options) => {
             <SectionHead left="BLOG_" right={<a href={rel("blog")}>VIEW ALL →</a>} />
             <div class="post-cards">
               {posts.map((p) => (
-                <PostCard cfg={cfg} current={current} post={p} labels={opts.tagLabels} />
+                <PostCard cfg={cfg} current={current} post={p} />
               ))}
             </div>
           </section>
@@ -201,7 +197,7 @@ export default ((opts: Options) => {
             <p class="lead">{opts.profile.lead}</p>
             <div>
               {bio && <p class="home-bio">{bio}</p>}
-              <a class="text-link" href={rel(opts.profile.slug)}>
+              <a class="plain-link" href={rel(opts.profile.slug)}>
                 プロフィールを詳しく →
               </a>
             </div>

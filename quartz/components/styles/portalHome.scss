@@ -60,31 +60,26 @@ body[data-slug="index"] {
   }
 }
 
-// genre sequencer: 16 steps per genre, 4-step groups
-.sequencer {
-  & .section-head {
-    margin-bottom: 0.25rem;
-  }
+// genre sequencer: 16 steps per genre, 4-step groups. No rules between rows
+.seq-label {
+  margin: 0 0 0.5rem;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--gray);
 }
 
 .seq-row {
-  display: grid;
-  grid-template-columns: 9.5rem auto;
+  display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 0.55rem 0;
-  border-bottom: 1px solid var(--lightgray);
-
-  &:last-child {
-    border-bottom-color: var(--dark);
-  }
+  gap: 12px;
+  padding: 3px 0;
 }
 
 .seq-name {
-  font-family: var(--wideFont);
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 0.06em;
+  flex: 0 0 108px;
+  font-family: var(--codeFont);
+  font-size: 11px;
+  line-height: 1.4;
   color: var(--dark);
 }
 
@@ -123,14 +118,16 @@ body[data-slug="index"] {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: 2rem calc(100% / 12);
-  align-items: center;
+  align-items: end;
+  margin-top: 1.75rem;
+
+  &.no-flyer {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .home-event-flyer {
   aspect-ratio: 3 / 2;
-  background: var(--highlight);
-  display: grid;
-  place-items: center;
   overflow: hidden;
 
   & img {
@@ -149,30 +146,41 @@ body[data-slug="index"] {
   }
 
   & > .italic {
-    margin: 0.4rem 0 1.25rem;
+    margin: 0.5rem 0 0.75rem;
     font-size: 26px;
     line-height: 1.2;
-    color: var(--gray);
   }
 }
 
+// "2026.09.25 (FRI) ——— Trifourlium 1st Anniv."
 .home-event-date {
-  margin: 0 0 1.5rem;
-  font-size: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  margin: 0 0 1.25rem;
+  font-family: var(--wideFont);
+  font-weight: 500;
+  font-size: 22px;
   color: var(--dark);
 
-  & .mono {
-    margin-right: 0.75rem;
-    color: var(--key);
+  & small {
+    font-size: 15px;
   }
+}
+
+.home-event-rule {
+  flex: 0 0 48px;
+  height: 1px;
+  background: var(--dark);
 }
 
 // 5. profile
 .home-profile-cols {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 1.5rem calc(100% / 12);
-  margin-top: 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 64px;
+  margin-top: 2.25rem;
 
   & .lead {
     margin: 0;
@@ -206,8 +214,14 @@ body[data-slug="index"] {
   }
 
   .seq-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.4rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 4px 0;
+  }
+
+  .seq-name {
+    flex: none;
   }
 
   .seq-steps {

@@ -29,23 +29,15 @@
     border: 1px solid var(--dark);
     border-radius: 999px;
     color: var(--dark);
-    font-family: var(--wideFont);
-    font-weight: 600;
-    font-size: 12px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-weight: 500;
+    font-size: 13px;
+
     transition:
       background-color 0.2s,
       color 0.2s;
 
-    & span {
-      font-family: var(--codeFont);
-      font-weight: 400;
-      font-size: 11px;
-    }
-
     &:hover {
-      background: var(--highlight);
+      opacity: 0.6;
     }
 
     &.active {

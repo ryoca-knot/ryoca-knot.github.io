@@ -39,20 +39,19 @@ export default ((opts: Options) => {
 
     return (
       <div class={classNames(displayClass, "event-overview")} lang="ja">
-        <div class="event-visual">
-          {opts.visual ? (
+        {/* key visual only when there is one: no empty placeholder box */}
+        {opts.visual && (
+          <div class="event-visual">
             <img src={joinSegments(pathToRoot(fileData.slug!), opts.visual)} alt="" />
-          ) : (
-            <span class="placeholder mono">KEY VISUAL_</span>
-          )}
-        </div>
+          </div>
+        )}
 
         <div class="event-cols">
           <section class="portal-section">
             <SectionHead left="NEXT_" right={next ? volOf(next.title).toUpperCase() : "TBA"} />
             {next ? (
               <>
-                <p class="event-next-date display">
+                <p class="event-next-date">
                   {formatEventDate(next.date)}
                   <small>{weekday(next.date)}</small>
                 </p>
@@ -91,16 +90,16 @@ export default ((opts: Options) => {
             <table class="rule-table">
               <thead>
                 <tr>
-                  <th>VOL.</th>
-                  <th>DATE</th>
-                  <th>VENUE</th>
+                  <th>VOL._</th>
+                  <th>DATE_</th>
+                  <th>VENUE_</th>
                 </tr>
               </thead>
               <tbody>
                 {past.map((e) => (
                   <tr>
-                    <td class="strong">{volOf(e.title)}</td>
-                    <td class="mono">{formatEventDate(e.date)}</td>
+                    <td>{volOf(e.title)}</td>
+                    <td>{formatEventDate(e.date)}</td>
                     <td>{e.venue ?? opts.venue}</td>
                   </tr>
                 ))}
@@ -108,7 +107,6 @@ export default ((opts: Options) => {
             </table>
           </section>
         )}
-        <SectionHead left="ABOUT_" right="DETAILS & LINKS" />
       </div>
     )
   }

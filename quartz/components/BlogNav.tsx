@@ -35,18 +35,16 @@ export default ((opts: Options) => {
               class={current === "blog" ? "active" : ""}
               href={resolveRelative(current, "blog" as FullSlug)}
             >
-              All
-              <span>{allFiles.filter((f) => (f.frontmatter?.tags ?? []).length > 0).length}</span>
+              ALL
             </a>
           </li>
-          {tags.map(([tag, count]) => (
+          {tags.map(([tag]) => (
             <li>
               <a
                 class={current === `tags/${tag}` || ownTags.has(tag) ? "active" : ""}
                 href={resolveRelative(current, `tags/${tag}` as FullSlug)}
               >
-                {label(tag)}
-                <span>{count}</span>
+                #{label(tag)}
               </a>
             </li>
           ))}
