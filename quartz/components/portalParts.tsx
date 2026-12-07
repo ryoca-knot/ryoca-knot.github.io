@@ -42,7 +42,7 @@ export function recentPosts(
   return limit ? posts.slice(0, limit) : posts
 }
 
-// One blog card: thumbnail placeholder, title, first lines, date and tags
+// One blog card (text only, no thumbnail): date and tags, title, first lines
 export function PostCard(props: {
   cfg: GlobalConfiguration
   current: FullSlug
@@ -55,16 +55,16 @@ export function PostCard(props: {
   const label = (t: string) => props.labels?.[t] ?? t.toUpperCase()
   return (
     <a class="post-card" href={resolveRelative(current, post.slug!)}>
-      <span class="post-card-thumb" aria-hidden="true">
-        <span>{tags[0] ? label(tags[0]) : "POST"}</span>
-      </span>
-      <span class="post-card-title">{post.frontmatter?.title}</span>
-      {post.description && <span class="post-card-desc">{post.description}</span>}
       <span class="post-card-meta">
         {date && <time datetime={date.toISOString()}>{formatDot(date)}</time>}
         {tags.map((t) => (
           <span>#{label(t)}</span>
         ))}
+      </span>
+      <span class="post-card-title">{post.frontmatter?.title}</span>
+      {post.description && <span class="post-card-desc">{post.description}</span>}
+      <span class="post-card-go mono" aria-hidden="true">
+        READ →
       </span>
     </a>
   )

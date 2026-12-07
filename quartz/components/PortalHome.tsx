@@ -156,7 +156,7 @@ export default ((opts: Options) => {
 
         {/* 3. event */}
         <section class="portal-section home-event">
-          <SectionHead left="EVENT_" right={`ORGANIZED BY ${name.toUpperCase()}`} />
+          <SectionHead left="TRIFOURLIUM_" right={`ORGANIZED BY ${name.toUpperCase()}`} />
           <div class="home-event-cols">
             <div class="home-event-flyer">
               {opts.event.flyer ? (
@@ -196,7 +196,7 @@ export default ((opts: Options) => {
 
         {/* 5. profile */}
         <section class="portal-section home-profile">
-          <SectionHead left="PROFILE_" />
+          <SectionHead left="ABOUT_" />
           <div class="home-profile-cols">
             <p class="lead">{opts.profile.lead}</p>
             <div>

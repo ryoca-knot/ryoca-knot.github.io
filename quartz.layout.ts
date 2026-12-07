@@ -9,8 +9,8 @@ const isSlug = (slug: string) => (page: { fileData: { slug?: string } }) =>
 const blogFolders = ["Diary", "NowListening"]
 
 // ---- portal content (ryoca-portal-design.md) -----------------------------------
-// TODO(未決定): 最新mixのURL。いまは Mixcloud のプロフィールを仮で入れている
-const latestMix = { label: "最新mixを聴く", url: "https://www.mixcloud.com/hanazono/" }
+// DJ mix: Mixcloud（リンク集の先頭と、ヘッダーの LISTEN ボタン）
+const latestMix = { label: "DJ mix", url: "https://www.mixcloud.com/hanazono/" }
 const organizer = { label: "Trifourlium", slug: "trifourlium" }
 const contact = { label: "お問い合わせ・ブッキング", slug: "links" }
 const base = "Niigata, JP"
@@ -22,8 +22,8 @@ export const sharedPageComponents: SharedLayout = {
   header: [
     Component.SiteNav({
       logo: "RyoCa",
-      // nav names from the design; the URLs stay the same as before
-      // (LINKS = top, PROFILE = /about, EVENT = /trifourlium, GIGS = /events, BLOG = /blog)
+      // nav names follow the URLs
+      // (LINKS = top and /links, ABOUT = /about, TRIFOURLIUM = /trifourlium, EVENTS = /events, BLOG = /blog)
       links: [
         {
           label: "LINKS",
@@ -35,21 +35,21 @@ export const sharedPageComponents: SharedLayout = {
           tab: "ハウス・ＵＫガラージ・テクノ・ハードグルーヴ・Ｊポップ",
         },
         {
-          label: "PROFILE",
+          label: "ABOUT",
           slug: "about",
           key: "about",
           color: { light: "#2f6f8f", dark: "#9ccbe2" },
           tab: "プロフィール",
         },
         {
-          label: "EVENT",
+          label: "TRIFOURLIUM",
           slug: "trifourlium",
           key: "trif",
           color: { light: "#2f5e3f", dark: "#a8dcb5" },
           tab: "主催イベント",
         },
         {
-          label: "GIGS",
+          label: "EVENTS",
           slug: "events",
           key: "activity",
           color: { light: "#5b4a8a", dark: "#c7bbec" },
@@ -92,14 +92,14 @@ const pageHead = Component.PageHead({
   blogSlug: "blog",
   tagLabels,
   pages: [
-    { match: ["about"], label: "PROFILE_", title: "@name", sub: "about" },
+    { match: ["about"], label: "ABOUT_", title: "@name", sub: "about" },
     {
       match: ["trifourlium"],
-      label: "EVENT_ORGANIZED BY RYOCA",
+      label: "TRIFOURLIUM_ORGANIZED BY RYOCA",
       title: "Trifourlium",
       sub: "a botanical garden of sound",
     },
-    { match: ["events"], label: "GIGS_", title: "GIGS", sub: "出演履歴" },
+    { match: ["events"], label: "EVENTS_", title: "EVENTS", sub: "出演履歴" },
     {
       match: ["blog", "tags", ...blogFolders],
       label: "BLOG_",
