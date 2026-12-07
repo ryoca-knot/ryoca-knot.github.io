@@ -32,6 +32,11 @@ import PageBand from "./PageBand"
 import BlogNav from "./BlogNav"
 import AboutProfile from "./AboutProfile"
 import ListMeta from "./ListMeta"
+import PortalHome from "./PortalHome"
+import PageHead from "./PageHead"
+import LinkList from "./LinkList"
+import ContactBlock from "./ContactBlock"
+import EventOverview from "./EventOverview"
 
 export {
   ArticleTitle,
@@ -68,4 +73,9 @@ export {
   BlogNav,
   AboutProfile,
   ListMeta,
+  PortalHome,
+  PageHead,
+  LinkList,
+  ContactBlock,
+  EventOverview,
 }

@@ -65,3 +65,22 @@ export function formatEventDate(date: string): string {
   if (!y || !m || !d) return date
   return `${y}.${m}.${d}`
 }
+
+// Blog posts are the pages with at least one tag (the same rule as the Blog top and BlogNav)
+export function isPost(f: QuartzPluginData): boolean {
+  const slug = f.slug ?? ""
+  return (f.frontmatter?.tags ?? []).length > 0 && slug !== "blog" && !slug.startsWith("tags/")
+}
+
+// "YYYY.MM.DD" for a Date (local time)
+export function formatDot(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0")
+  return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`
+}
+
+// weekday of a "YYYY-MM-DD" date, e.g. "SAT"
+export function weekday(date: string): string {
+  const d = new Date(`${date}T00:00:00`)
+  if (isNaN(d.getTime())) return ""
+  return ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"][d.getDay()]
+}

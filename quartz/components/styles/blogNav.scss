@@ -1,17 +1,17 @@
 @use "../../styles/variables.scss" as *;
 
-// Blog categories: plain list divided from the article by a thin rule (no card)
+// Blog tag filter: a row of outlined pills under the page heading; the current one filled
 .blog-nav {
+  margin: 0 0 2.5rem;
+
   & h3 {
-    margin: 0 0 0.75rem;
-    font-size: 0.8rem;
-    font-weight: 400;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--gray);
+    display: none;
   }
 
   & ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -22,56 +22,36 @@
   }
 
   & a {
-    display: flex;
-    justify-content: space-between;
+    display: inline-flex;
     align-items: baseline;
-    gap: 1rem;
-    padding: 0.4rem 0.6rem;
-    border-left: 2px solid transparent;
-    color: var(--darkgray);
-    font-weight: 400;
+    gap: 0.45rem;
+    padding: 0.45rem 1rem;
+    border: 1px solid var(--dark);
+    border-radius: 999px;
+    color: var(--dark);
+    font-family: var(--wideFont);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     transition:
-      border-color 0.2s,
+      background-color 0.2s,
       color 0.2s;
 
     & span {
-      font-size: 0.8rem;
-      color: var(--gray);
+      font-family: var(--codeFont);
+      font-weight: 400;
+      font-size: 11px;
     }
 
     &:hover {
-      color: var(--secondary);
+      background: var(--highlight);
     }
 
     &.active {
-      border-left-color: var(--secondary);
-      color: var(--secondary);
-    }
-  }
-
-  // mobile: categories become a row of chips above the article
-  @media all and ($mobile) {
-    width: 100%;
-
-    & h3 {
-      display: none;
-    }
-
-    & ul {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    & a {
-      gap: 0.4rem;
-      padding: 0.25rem 0.7rem;
-      border: 1px solid var(--lightgray);
-      border-radius: 4px;
-
-      &.active {
-        border-color: var(--secondary);
-      }
+      background: var(--key);
+      border-color: var(--key);
+      color: var(--key-on);
     }
   }
 
@@ -79,99 +59,5 @@
     & a {
       transition: none;
     }
-  }
-}
-
-// Recent Updates under the categories: same small heading, date above each title
-.sidebar.left .recent-notes {
-  // the sidebar's own 1.2rem gap sits above the rule; this adds to it so the space
-  // above and below the rule is about 2rem each
-  margin-top: 0.8rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--lightgray);
-
-  // the heading is the open/close toggle; a small chevron shows the state
-  & > summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    list-style: none;
-    cursor: pointer;
-
-    &::-webkit-details-marker {
-      display: none;
-    }
-
-    &::after {
-      content: "";
-      width: 0.4rem;
-      height: 0.4rem;
-      margin: 0 0.3rem 0.75rem 0;
-      border-right: 1px solid var(--gray);
-      border-bottom: 1px solid var(--gray);
-      transform: rotate(45deg);
-      transition: transform 0.2s;
-    }
-
-    &:hover > h3,
-    &:hover::after {
-      color: var(--secondary);
-      border-color: var(--secondary);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--secondary);
-      outline-offset: 2px;
-    }
-  }
-
-  &:not([open]) > summary::after {
-    transform: rotate(-45deg);
-  }
-
-  & > summary > h3 {
-    margin: 0 0 0.75rem;
-    font-size: 0.8rem;
-    font-weight: 400;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--gray);
-  }
-
-  & > ul.recent-ul {
-    margin: 0;
-    padding: 0;
-
-    & > li {
-      margin: 0 0 0.6rem;
-    }
-
-    & .section > .meta {
-      margin: 0;
-      font-size: 0.75rem;
-      color: var(--gray);
-    }
-
-    & .section > .desc > h3 {
-      margin: 0;
-      font-family: var(--bodyFont);
-      font-size: 0.85rem;
-      font-weight: 400;
-      line-height: 1.5;
-
-      & > a {
-        color: var(--darkgray);
-        font-weight: 400;
-
-        &:hover {
-          color: var(--secondary);
-        }
-      }
-    }
-  }
-
-  // mobile: the category chips are enough above the article
-  @media all and ($mobile) {
-    display: none;
   }
 }

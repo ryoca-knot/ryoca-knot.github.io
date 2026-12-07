@@ -1,13 +1,16 @@
-// one quiet line: credit on the left, links on the right (same as the home footer).
-// No top rule: the page already draws an <hr> above the page footer
+// one mono line under a rule: "[NAME] PORTAL" left, copyright right
 footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
   gap: 8px 24px;
-  margin: 2rem 0 3rem;
-  font-size: 13px;
+  margin: 4rem 0 0;
+  padding: 1.25rem 0 2.5rem;
+  border-top: 1px solid var(--lightgray);
+  font-family: var(--codeFont);
+  font-size: 11px;
+  letter-spacing: 0.04em;
   text-align: left;
 
   & p {
@@ -20,20 +23,15 @@ footer {
     margin: 0;
     padding: 0;
     display: flex;
-    flex-direction: row;
     gap: 1rem;
+
+    &:empty {
+      display: none;
+    }
   }
 
   & a {
-    color: var(--darkgray);
+    color: var(--gray);
     font-weight: 400;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.28em;
-
-    &:hover {
-      color: var(--darkgray);
-      text-decoration-thickness: 2px;
-    }
   }
 }

@@ -121,37 +121,36 @@ const config: QuartzConfig = {
     theme: {
       fontOrigin: "googleFonts",
       cdnCaching: true,
-      // 見出しは明朝、本文はゴシック（ホームのデザインに合わせる）。
-      // Zen Kaku Gothic New は 600 とイタリックが無いので、読み込む太さを明示する
+      // 日本語は見出し・本文とも Noto Sans JP（ポータルのデザイン）。英字の大見出し
+      // （Archivo の横長）とイタリック（Instrument Serif）は Head.tsx で別に読み込む
       typography: {
-        header: { name: "Zen Old Mincho", weights: [400, 600] },
-        body: { name: "Zen Kaku Gothic New", weights: [400, 500, 700], includeItalic: false },
+        header: { name: "Noto Sans JP", weights: [400, 700, 900] },
+        body: { name: "Noto Sans JP", weights: [400, 700, 900], includeItalic: false },
         code: "IBM Plex Mono",
       },
-      // secondary はキーカラーの既定値（ホーム背景の青緑）。各ページでは、ナビで選択中の
-      // 項目の色に置き換わる（SiteNav.tsx）。tertiary / highlight は custom.scss で
-      // そのキーカラーから作る
+      // secondary はキーカラーの既定値（トップ）。各ページでは、ナビで選択中の項目の色に
+      // 置き換わる（SiteNav.tsx）
       colors: {
         lightMode: {
-          light: "#f2f3f2", // ページ背景・ナビ背景（グレー）
-          lightgray: "#dcdedc", // 区切り線・枠線・検索窓
-          gray: "#6b706e", // メタ情報・サブテキスト
-          darkgray: "#2e3335", // 本文テキスト
-          dark: "#1c2124", // 見出し・強調
-          secondary: "#405b60", // キーカラー（既定：青緑）
+          light: "#ffffff", // 背景
+          lightgray: "#d3d8d5", // 区切り線
+          gray: "#5b635f", // 補助の文字（日付・注記）
+          darkgray: "#161a18", // 本文
+          dark: "#161a18", // 見出し（インク）
+          secondary: "#405b60", // キーカラー
           tertiary: "#2b4044", // ホバー時
-          highlight: "rgba(64, 91, 96, 0.1)",
-          textHighlight: "#ecca7466", // マーカー（Links の金色）
+          highlight: "#e8ebe9", // 画像の仮置き・ホバーの面
+          textHighlight: "#ecca7466", // マーカー
         },
         darkMode: {
-          light: "#161a1c",
-          lightgray: "#2c3235",
-          gray: "#9aa09d",
-          darkgray: "#d3d6d4",
-          dark: "#eef0ee",
+          light: "#121413",
+          lightgray: "#2e3531",
+          gray: "#98a29d",
+          darkgray: "#e6e9e7",
+          dark: "#e6e9e7",
           secondary: "#9cc4c8",
           tertiary: "#c3dde0",
-          highlight: "rgba(156, 196, 200, 0.12)",
+          highlight: "#1f2421",
           textHighlight: "#ecca7444",
         },
       },

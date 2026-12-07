@@ -1,101 +1,85 @@
 @use "../../styles/variables.scss" as *;
 
+// Site frame shared by the header and the page: left gutter, and a wider right gutter
+// that leaves room for the vertical tab (.v-tab)
 :root {
-  --site-nav-h: 3.5rem;
-  // shared page frame: the nav logo, the home hero and the left sidebars (custom.scss page
-  // grid) all start at its left edge + gutter.
-  // up to 1479px the sidebar sits at the left edge of a 1140px column (+ gutters = 1204px);
-  // from 1480px it sits 700px left of the page center, which 1464px (1400px + gutters) matches
-  --site-max: 1204px;
-  --site-gutter: 2rem;
+  --site-nav-h: 4.25rem;
+  --gutter-l: 40px;
+  --gutter-r: 120px;
 }
 
-@media (min-width: 1480px) {
+@media all and ($mobile) {
   :root {
-    --site-max: 1464px;
+    --site-nav-h: 6.25rem;
+    --gutter-l: 16px;
+    --gutter-r: 52px;
   }
 }
 
 .site-nav {
   box-sizing: border-box;
-  max-width: var(--site-max);
   height: 100%;
-  margin: 0 auto;
-  padding: 0 var(--site-gutter);
+  padding: 0 var(--gutter-r) 0 var(--gutter-l);
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 1fr auto 1fr;
   grid-template-areas: "title links tools";
   align-items: center;
   gap: 1.5rem;
 }
 
+// logo: Instrument Serif Italic
 .site-nav-title {
   grid-area: title;
-  display: flex;
-  align-items: center;
+  justify-self: start;
+  font-family: var(--serifFont);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--dark);
+  white-space: nowrap;
 
-  & .site-logo {
-    display: block;
-    height: 1.6rem;
-    width: auto;
-    margin: 0;
-    border-radius: 0;
-  }
-
-  // one mark per theme: black on the light nav, white on the dark nav
-  & .site-logo.dark {
-    display: none;
+  &:hover {
+    color: var(--key);
   }
 }
 
-:root[saved-theme="dark"] .site-nav-title {
-  & .site-logo.light {
-    display: none;
-  }
-
-  & .site-logo.dark {
-    display: block;
-  }
-}
-
+// LINKS, PROFILE, EVENT, GIGS, BLOG — comma separated, the current page underlined
 .site-nav-links {
   grid-area: links;
   display: flex;
-  gap: 0.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
-  overflow-x: auto;
-  scrollbar-width: none;
+  font-family: var(--wideFont);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.04em;
 
   & li {
     margin: 0;
-    flex-shrink: 0;
+    white-space: nowrap;
+
+    &:not(:last-child)::after {
+      content: ",";
+      margin-right: 0.55em;
+      color: var(--dark);
+    }
   }
 
   & a {
-    display: block;
-    padding: 0.35rem 0.75rem;
-    color: var(--darkgray);
-    font-weight: 500;
-    font-size: 0.95rem;
-    white-space: nowrap;
-    border-bottom: 2px solid transparent;
-    border-radius: 0;
-    transition:
-      color 0.25s ease,
-      border-color 0.25s ease;
+    color: var(--dark);
+    font-weight: inherit;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+    transition: text-decoration-color 0.2s ease;
 
-    // --nav-c is set per link by SiteNav (falls back to the theme colors)
     &:hover,
-    &:focus-visible {
-      color: var(--nav-c, var(--tertiary));
-      border-bottom-color: var(--nav-c, transparent);
-    }
-
+    &:focus-visible,
     &.active {
-      color: var(--nav-c, var(--secondary));
-      border-bottom-color: var(--nav-c, var(--secondary));
+      text-decoration-color: var(--key);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -106,53 +90,102 @@
 
 .site-nav-tools {
   grid-area: tools;
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: 0.75rem;
 
   & .search {
     flex-grow: 0;
-    min-width: 10rem;
+    min-width: 0;
+  }
+
+  // search: icon-sized button, the text field is hidden until the search opens
+  & .search > .search-button {
+    min-width: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    justify-content: center;
+    border: 1px solid var(--lightgray);
+    border-radius: 999px;
+    background: none;
+
+    & > p {
+      display: none;
+    }
   }
 }
 
 @media all and ($mobile) {
-  :root {
-    --site-nav-h: 5.75rem;
-    --site-gutter: 1rem;
-  }
-
   .site-nav {
-    padding: 0.5rem var(--site-gutter) 0;
+    padding-top: 0.75rem;
+    padding-bottom: 0.5rem;
     grid-template-columns: 1fr auto;
     grid-template-rows: auto auto;
     grid-template-areas:
       "title tools"
       "links links";
-    row-gap: 0.25rem;
+    row-gap: 0.6rem;
     column-gap: 0.75rem;
   }
 
-  .site-nav-tools .search {
-    min-width: 0;
+  .site-nav-title {
+    font-size: 24px;
   }
 
-  .site-nav-links a {
-    padding: 0.35rem 0.6rem;
-    font-size: 0.9rem;
+  .site-nav-links {
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    & li:not(:last-child)::after {
+      margin-right: 0.45em;
+    }
+  }
+
+  .site-nav-tools {
+    gap: 0.5rem;
+  }
+
+  .site-nav-listen {
+    padding: 0.4rem 0.8rem;
+    font-size: 11px;
   }
 }
 
-// divider between page links and tag links
-.site-nav-links li.divider-before {
+// Vertical tab: fixed to the right edge, the page's key color with vertical Japanese text
+.v-tab {
+  position: fixed;
+  top: 140px;
+  right: 0;
+  z-index: 90;
   display: flex;
-  align-items: center;
+  justify-content: center;
+  width: 44px;
+  padding: 22px 0;
+  background: var(--key);
+  color: var(--key-on);
+  pointer-events: none;
 
-  &::before {
-    content: "";
-    width: 1px;
-    height: 1.2rem;
-    margin: 0 0.5rem;
-    background-color: var(--lightgray);
+  & span {
+    writing-mode: vertical-rl;
+    font-family: var(--bodyFont);
+    font-weight: 900;
+    font-size: 15px;
+    letter-spacing: 0.16em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  @media all and ($mobile) {
+    top: 120px;
+    width: 26px;
+    padding: 14px 0;
+
+    & span {
+      font-size: 11px;
+    }
   }
 }

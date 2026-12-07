@@ -1,6 +1,7 @@
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../types"
 import style from "../styles/listPage.scss"
-import { PageList, SortFn } from "../PageList"
+import { byDateAndAlphabetical, PageList, SortFn } from "../PageList"
+import { PostCard } from "../portalParts"
 import { FullSlug, getAllSegmentPrefixes, resolveRelative, simplifySlug } from "../../util/path"
 import { QuartzPluginData } from "../../plugins/vfile"
 import { Root } from "hast"
@@ -114,15 +115,20 @@ export default ((opts?: Partial<TagContentOptions>) => {
         allFiles: pages,
       }
 
+      // one tag: the same cards as the Blog top
+      const posts = [...listProps.allFiles].sort(byDateAndAlphabetical(cfg))
       return (
         <div class="popover-hint">
           <article class={classes}>{content}</article>
-          <div class="page-listing">
-            <p>{i18n(cfg.locale).pages.tagContent.itemsUnderTag({ count: pages.length })}</p>
-            <div>
-              <PageList {...listProps} sort={options?.sort} />
-            </div>
+          <div class="post-cards">
+            {posts.map((p) => (
+              <PostCard cfg={cfg} current={fileData.slug!} post={p} />
+            ))}
           </div>
+          <p class="pager mono">
+            <span>PAGE_01 / 01</span>
+            <span>{posts.length} POSTS</span>
+          </p>
         </div>
       )
     }

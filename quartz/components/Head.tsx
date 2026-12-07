@@ -50,6 +50,13 @@ export default (() => {
             <link rel="preconnect" href="https://fonts.googleapis.com" />
             <link rel="preconnect" href="https://fonts.gstatic.com" />
             <link rel="stylesheet" href={googleFontHref(cfg.theme)} />
+            {/* display faces: Archivo with its width axis (Quartz's font loader only
+                requests weights) and Instrument Serif Italic, used via --wideFont /
+                --serifFont in custom.scss */}
+            <link
+              rel="stylesheet"
+              href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Instrument+Serif:ital@1&display=swap"
+            />
             {cfg.theme.typography.title && (
               <link rel="stylesheet" href={googleFontSubsetHref(cfg.theme, cfg.pageTitle)} />
             )}

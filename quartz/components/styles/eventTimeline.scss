@@ -1,268 +1,108 @@
 @use "../../styles/variables.scss" as *;
 
-.event-summary {
-  color: var(--gray);
-  font-size: 0.9rem;
+// Gigs page: upcoming table, then one block per year with the year on the left
+.event-timeline .next-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 0.25rem;
+  border-radius: 50%;
+  background: var(--key);
+  vertical-align: 0.05em;
 }
 
-.event-empty {
-  color: var(--gray);
-}
+.gig-year {
+  display: grid;
+  grid-template-columns: calc(100% / 12 * 3) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 2rem 0;
+  border-bottom: 1px solid var(--lightgray);
 
-ul.event-list {
-  list-style: none;
-  margin: 0.5rem 0 1.5rem 0;
-  padding: 0 0 0 1rem;
-  border-left: 2px solid var(--lightgray);
-
-  & > li.event-item {
-    position: relative;
-    display: flex;
-    gap: 1rem;
-    margin: 0 0 0.9rem 0;
-
-    // timeline dot
-    &::before {
-      content: "";
-      position: absolute;
-      left: calc(-1rem - 6px);
-      top: 0.45rem;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background-color: var(--lightgray);
-    }
-  }
-
-  &.upcoming > li.event-item::before {
-    background-color: var(--secondary);
+  &:last-child {
+    border-bottom: 0;
   }
 }
 
-.event-date {
-  flex-shrink: 0;
-  font-family: var(--codeFont);
-  font-size: 0.85rem;
-  color: var(--gray);
-  line-height: 1.6rem;
+.gig-year-label {
+  margin: 0;
+  font-size: 56px;
+
+  & small {
+    display: block;
+    margin-top: 0.75rem;
+    font-size: 11px;
+    font-stretch: normal;
+    letter-spacing: 0.04em;
+    font-weight: 400;
+    color: var(--gray);
+  }
 }
 
-.event-body {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+.gig-table td:first-child {
+  width: 7.5rem;
 }
 
-.event-title {
-  color: var(--dark);
-  font-weight: $semiBoldWeight;
-}
-
-.event-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.8rem;
+.gig-note {
+  display: block;
+  font-weight: 400;
+  font-size: 13px;
   color: var(--gray);
 }
 
-.event-role {
-  padding: 0 0.5rem;
-  border-radius: 999px;
-  background-color: var(--highlight);
-  color: var(--secondary);
-  font-weight: $semiBoldWeight;
-}
-
-.event-note {
-  font-size: 0.85rem;
-  color: var(--darkgray);
+.gig-empty {
+  margin: 1.25rem 0 0;
 }
 
 @media all and ($mobile) {
-  ul.event-list > li.event-item {
-    flex-direction: column;
-    gap: 0;
-  }
-}
-
-// wide screens (1480px+): the main column keeps the full body width, and the year index
-// sits in the margin to its left, where the other pages put their left sidebar: it starts
-// 700px left of the page center like them and the nav logo. The body column starts 460px
-// left of the center, so the index (200px, like the sidebars) is pulled out 240px.
-// narrower screens have no room in the margin, so the index becomes a row of chips above.
-$event-index-wide: "(min-width: 1480px)";
-$event-index-narrow: "(max-width: 1479.98px)";
-
-.event-timeline {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-
-  & h2,
-  & .event-year {
-    scroll-margin-top: calc(var(--site-nav-h) + 1rem);
+  .gig-year {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  & > .event-main {
-    grid-column: 1;
-    grid-row: 2;
+  .gig-year-label {
+    font-size: 40px;
   }
 
-  & > .event-index {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  @media #{$event-index-wide} {
-    & > .event-main {
-      grid-row: 1;
-    }
-
-    // same cell as the main column, pulled out to the left of it
-    & > .event-index {
-      justify-self: start;
-      width: 200px;
-      margin-left: -240px;
-    }
-  }
-}
-
-// one collapsible block per year; the summary works like the old year heading
-details.event-year {
-  border-top: 1px solid var(--lightgray);
-
-  & > summary {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    padding: 0.75rem 0;
-    cursor: pointer;
-    list-style: none;
-    font-family: var(--headerFont);
-    font-size: 1.25rem;
-    color: var(--dark);
-
-    &::-webkit-details-marker {
+  // phone: date + event, role and venue under the title
+  .gig-table {
+    & thead {
       display: none;
     }
 
-    // chevron that turns when the year is open
-    &::before {
-      content: "";
-      align-self: center;
-      width: 0.45em;
-      height: 0.45em;
-      margin-right: 0.25rem;
-      border-right: 1.5px solid var(--gray);
-      border-bottom: 1.5px solid var(--gray);
-      transform: rotate(-45deg);
-      transition: transform 0.2s;
+    & tr {
+      display: grid;
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      grid-template-areas:
+        "date title"
+        "date meta";
     }
 
-    &:hover {
-      color: var(--secondary);
+    & td {
+      border: 0 !important;
+      padding: 0 !important;
     }
 
-    & .event-count {
+    & td:nth-child(1) {
+      grid-area: date;
+      width: auto;
+    }
+
+    & td:nth-child(2) {
+      grid-area: title;
+    }
+
+    & td:nth-child(3) {
+      display: none;
+    }
+
+    & td:nth-child(4) {
+      grid-area: meta;
+      font-size: 12px;
       color: var(--gray);
-      font-family: var(--bodyFont);
-      font-size: 0.85rem;
-    }
-  }
-
-  &[open] > summary::before {
-    transform: rotate(45deg);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    & > summary::before {
-      transition: none;
-    }
-  }
-}
-
-.event-index {
-  position: sticky;
-  top: calc(var(--site-nav-h) + 2rem);
-  font-size: 0.9rem;
-
-  & ul {
-    list-style: none;
-    margin: 0;
-    padding: 0 0.75rem 0 0;
-    border-right: 1px solid var(--lightgray);
-  }
-
-  & li {
-    margin: 0;
-  }
-
-  & a {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.3rem 0;
-    color: var(--darkgray);
-    font-weight: 400;
-
-    & span {
-      color: var(--gray);
-      font-size: 0.8rem;
     }
 
-    &:hover {
-      color: var(--secondary);
-    }
-  }
-
-  & .event-toggle-all {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.25rem;
-    margin: 1rem 0 0;
-  }
-
-  & button {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--gray);
-    font: inherit;
-    font-size: 0.8rem;
-    cursor: pointer;
-
-    &:hover {
-      color: var(--secondary);
-    }
-  }
-
-  // narrower screens: a row of year chips above the timeline
-  @media #{$event-index-narrow} {
-    position: static;
-    margin-bottom: 1rem;
-
-    & ul {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      padding: 0;
-      border-right: 0;
-    }
-
-    & a {
-      gap: 0.35rem;
-      padding: 0.2rem 0.65rem;
-      border: 1px solid var(--lightgray);
-      border-radius: 4px;
-    }
-
-    & .event-toggle-all {
-      flex-direction: row;
-      gap: 1rem;
-      margin-top: 0.5rem;
+    & tr {
+      padding: 0.7rem 0;
+      border-bottom: 1px solid var(--lightgray);
     }
   }
 }
