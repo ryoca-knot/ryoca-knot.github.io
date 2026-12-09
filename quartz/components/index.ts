@@ -37,6 +37,8 @@ import PageHead from "./PageHead"
 import LinkList from "./LinkList"
 import ContactBlock from "./ContactBlock"
 import EventOverview from "./EventOverview"
+import RightRail from "./RightRail"
+import OnePageHome from "./OnePageHome"
 
 export {
   ArticleTitle,
@@ -78,4 +80,6 @@ export {
   LinkList,
   ContactBlock,
   EventOverview,
+  RightRail,
+  OnePageHome,
 }

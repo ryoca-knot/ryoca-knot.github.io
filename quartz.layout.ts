@@ -8,10 +8,9 @@ const isSlug = (slug: string) => (page: { fileData: { slug?: string } }) =>
 // folders that hold blog posts; with tag pages and tagged posts they make up "Blog"
 const blogFolders = ["Diary", "NowListening"]
 
-// ---- portal content (ryoca-portal-design.md) -----------------------------------
-// DJ mix: Mixcloud（リンク集の先頭と、ヘッダーの LISTEN ボタン）
-const latestMix = { label: "DJ mix", url: "https://www.mixcloud.com/hanazono/" }
+// ---- portal content -------------------------------------------------------------
 const organizer = { label: "Trifourlium", slug: "trifourlium" }
+// contact: the Links section of the top page (the Links page is going away, D plan 2.3)
 const contact = { label: "お問い合わせ・ブッキング", slug: "links" }
 const base = "Niigata, JP"
 const tagLabels = { music: "NOWLISTENING" }
@@ -19,53 +18,17 @@ const tagLabels = { music: "NOWLISTENING" }
 // components shared across all pages
 export const sharedPageComponents: SharedLayout = {
   head: Component.Head(),
+  // no header bar (D plan): search, light/dark and the table of contents live in a rail
+  // fixed to the right edge. SiteNav.tsx is kept but no longer used.
   header: [
-    Component.SiteNav({
-      logo: "RyoCa",
-      // nav names follow the URLs
-      // (LINKS = top and /links, ABOUT = /about, TRIFOURLIUM = /trifourlium, EVENTS = /events, BLOG = /blog)
-      links: [
-        {
-          label: "LINKS",
-          slug: "/",
-          match: ["links"],
-          key: "home",
-          color: { light: "#405b60", dark: "#9cc4c8" },
-          // ＵＫ / Ｊ are full width so they stay upright in vertical text
-          tab: "ハウス・ＵＫガラージ・テクノ・ハードグルーヴ・Ｊポップ",
-        },
-        {
-          label: "ABOUT",
-          slug: "about",
-          key: "about",
-          color: { light: "#2f6f8f", dark: "#9ccbe2" },
-          tab: "プロフィール",
-        },
-        {
-          label: "TRIFOURLIUM",
-          slug: "trifourlium",
-          key: "trif",
-          color: { light: "#2f5e3f", dark: "#a8dcb5" },
-          tab: "主催イベント",
-        },
-        {
-          label: "EVENTS",
-          slug: "events",
-          key: "activity",
-          color: { light: "#5b4a8a", dark: "#c7bbec" },
-          tab: "出演履歴",
-        },
-        {
-          label: "BLOG",
-          slug: "blog",
-          match: ["tags", ...blogFolders],
-          key: "blog",
-          color: { light: "#8a3549", dark: "#f7c6d1" },
-          tab: "ブログ",
-        },
+    Component.RightRail({
+      items: [
+        { id: "about", label: "プロフィール", key: "about", match: ["about"] },
+        { id: "trifourlium", label: "主催イベント", key: "trif", match: ["trifourlium"] },
+        { id: "activity", label: "出演履歴", key: "activity", match: ["events"] },
+        { id: "blog", label: "ブログ", key: "blog", match: ["blog", "tags", ...blogFolders] },
+        { id: "links", label: "リンク・コンタクト", key: "links", match: ["links"] },
       ],
-      listen: { label: "LISTEN", url: latestMix.url },
-      components: [Component.Search(), Component.Darkmode()],
     }),
   ],
   // PageLayout has no afterBody, so page-specific widgets live here behind ConditionalRender
@@ -84,7 +47,7 @@ export const sharedPageComponents: SharedLayout = {
     }),
     ChangeLog(),
   ],
-  footer: Component.Footer({ name: "RyoCa" }),
+  footer: Component.Footer({ name: "RyoCa", note: "Built with Quartz" }),
 }
 
 // page headings: mono label / big title / italic line
@@ -110,38 +73,61 @@ const pageHead = Component.PageHead({
   ],
 })
 
-const portalHome = Component.PortalHome({
-  tagline: `DJ, from ${base.split(",")[0]}`,
-  designation: "DJ",
-  base,
-  organizer,
-  genres: [
-    { name: "HOUSE", pattern: "1000100010001000" },
-    { name: "UK GARAGE", pattern: "1000000100100000", swing: true },
-    { name: "TECHNO", pattern: "0010001000100010" },
-    { name: "HARDGROOVE", pattern: "1011010110110101" },
-    { name: "J-POP", pattern: "1001001010010010", accent: true },
-  ],
-  listen: latestMix,
-  contact,
-  event: {
-    slug: "trifourlium",
-    name: "Trifourlium",
-    concept: "a botanical garden of sound",
-    match: "Trifourlium",
+// top page (D plan 5): one page with About / Trifourlium / Activity / Blog / Links.
+// The texts below are shown only on the top page; everything else is read from content/
+// (index.md frontmatter, about.md, trifourlium.md, events.md, blog.md, links:)
+const onePageHome = Component.OnePageHome({
+  hero: {
+    tagline: `DJ, from ${base.split(",")[0]}`,
+    // provisional wording (decided with RyoCa); decoration only
+    side: "SINCE 2024 — CHIBA / NIIGATA",
   },
-  profile: {
-    lead: "VRChatを中心に、関東圏のクラブでもDJをしています。",
+  about: {
+    heading: { en: "About", ja: "プロフィール" },
     slug: "about",
+    more: "プロフィールの詳細とVRChatを見る",
   },
-  tagLabels,
+  trifourlium: {
+    slug: "trifourlium",
+    label: "主催イベント",
+    place: "VRCHAT / TEIEN",
+    intro: 2,
+    linksSection: "各種リンク",
+    more: "イベント概要と主要メンバーを見る",
+  },
+  activity: {
+    heading: { en: "Activity", ja: "出演履歴" },
+    lines: [
+      "Garage, House, Electronica, Techno, pops, Anime, etc.",
+      "過去の出演履歴をまとめています。",
+    ],
+    more: "出演履歴をすべて見る",
+  },
+  blog: {
+    heading: { en: "Blog", ja: "ブログ" },
+    slug: "blog",
+    intro: "新しい記事から順に並んでいます。",
+    more: "記事一覧を見る",
+    labels: { music: "NowListening" },
+  },
+  links: {
+    heading: { en: "Links", ja: "リンク集" },
+    // index.md once `links:` has moved there (D plan 2.3); links.md until then
+    sources: ["index", "links"],
+    note: [
+      "連絡はメール・各種SNSのDMからお願いします。",
+      "すでにDiscordで連絡できる方は、そちらの方が反応が早い可能性があります。",
+    ],
+    idStyle: ["mail", "x", "discord"],
+    first: "mail",
+  },
 })
 
 // components for pages that display a single page (e.g. a single note)
 export const defaultContentPageLayout: PageLayout = {
   beforeBody: [
-    // home: the portal replaces the page (portalHome.scss hides the Markdown body)
-    Component.ConditionalRender({ component: portalHome, condition: isSlug("index") }),
+    // home: the one-page top replaces the page (onePageHome.scss hides the Markdown body)
+    Component.ConditionalRender({ component: onePageHome, condition: isSlug("index") }),
     Component.ConditionalRender({
       component: pageHead,
       condition: (page) => page.fileData.slug !== "index",
