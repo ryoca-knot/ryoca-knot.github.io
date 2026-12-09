@@ -111,28 +111,39 @@ html {
 
 body {
   background-color: var(--d-bg);
-  background-image: linear-gradient(90deg, var(--d-col) 1px, transparent 1px);
-  background-size: calc(100% / 12) 100%;
   color: var(--d-ink);
   font-size: 15px;
   line-height: 2;
 
   @media all and ($mobile) {
-    background-size: calc(100% / 6) 100%;
     line-height: 1.9;
   }
 }
 
-// one column, no sidebars; the right gutter leaves room for the rail
+// one column, no sidebars; the right gutter leaves room for the rail.
+// The page is the reference's 1280px frame: on wider screens it sits in the middle
+// (the column lines and the rail follow it) instead of stretching across the screen.
+:root {
+  --page-max: 1280px;
+}
+
 .page {
   max-width: none;
 }
 
 .page > #quartz-body {
   display: block;
-  max-width: none;
-  margin: 0;
+  box-sizing: border-box;
+  max-width: var(--page-max);
+  min-height: 100vh;
+  margin: 0 auto;
   padding: 0 var(--gutter-r) 0 var(--gutter-l) !important;
+  background-image: linear-gradient(90deg, var(--d-col) 1px, transparent 1px);
+  background-size: calc(100% / 12) 100%;
+
+  @media all and ($mobile) {
+    background-size: calc(100% / 6) 100%;
+  }
 
   & > .sidebar {
     display: none !important;
