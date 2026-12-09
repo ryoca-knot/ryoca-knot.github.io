@@ -114,43 +114,46 @@ const config: QuartzConfig = {
     analytics: {
       provider: "plausible",
     },
-    locale: "en-US",
+    // ja-JP: <html lang="ja"> so browsers offer their own translation (no JA/EN toggle)
+    locale: "ja-JP",
     baseUrl: "ryoca-knot.github.io",
     ignorePatterns: ["private", "templates", ".obsidian"],
     defaultDateType: "modified",
     theme: {
       fontOrigin: "googleFonts",
       cdnCaching: true,
-      // 日本語は見出し・本文とも Noto Sans JP（ポータルのデザイン）。英字の大見出し
-      // （Archivo の横長）とイタリック（Instrument Serif）は Head.tsx で別に読み込む
+      // 日本語は見出し・本文とも Zen Kaku Gothic New（D案）。英字の大見出し（Archivo の幅広）と
+      // イタリック（Instrument Serif）は quartz/static/fonts/ のファイルを custom.scss の
+      // @font-face で読み込む（Google Fonts の読み込みでは Archivo の幅の軸を指定できないため）
       typography: {
-        header: { name: "Noto Sans JP", weights: [400, 500, 700, 900] },
-        body: { name: "Noto Sans JP", weights: [400, 500, 700, 900], includeItalic: false },
+        header: { name: "Zen Kaku Gothic New", weights: [400, 500, 700] },
+        body: { name: "Zen Kaku Gothic New", weights: [400, 500, 700], includeItalic: false },
         code: "IBM Plex Mono",
       },
-      // secondary はキーカラーの既定値（トップ）。各ページでは、ナビで選択中の項目の色に
-      // 置き換わる（SiteNav.tsx）
+      // D案の色（custom.scss の --d-* と同じ値。ダークはネイビー）。Quartz 標準の部品（検索の
+      // 結果など）もこの色になる。secondary はキーカラーの既定値で、各ページでは右端レールが
+      // 項目の色に置き換える（RightRail.tsx）
       colors: {
         lightMode: {
-          light: "#ffffff", // 背景
-          lightgray: "#d3d8d5", // 区切り線
-          gray: "#5b635f", // 補助の文字（日付・注記）
-          darkgray: "#161a18", // 本文
-          dark: "#161a18", // 見出し（インク）
-          secondary: "#405b60", // キーカラー
-          tertiary: "#2b4044", // ホバー時
-          highlight: "#e8ebe9", // 画像の仮置き・ホバーの面
-          textHighlight: "#ecca7466", // マーカー
+          light: "#ffffff", // --d-bg
+          lightgray: "#d3d8d5", // --d-line
+          gray: "#5b635f", // --d-sub
+          darkgray: "#161a18", // --d-ink
+          dark: "#161a18", // --d-ink
+          secondary: "#405b60", // --key-top
+          tertiary: "#2b4044",
+          highlight: "#e8ebe9", // --d-fill
+          textHighlight: "#ecca7466",
         },
         darkMode: {
-          light: "#121413",
-          lightgray: "#2e3531",
-          gray: "#98a29d",
-          darkgray: "#e6e9e7",
-          dark: "#e6e9e7",
+          light: "#16202e",
+          lightgray: "#2e3c50",
+          gray: "#a0acbd",
+          darkgray: "#e8edf3",
+          dark: "#e8edf3",
           secondary: "#9cc4c8",
           tertiary: "#c3dde0",
-          highlight: "#1f2421",
+          highlight: "#212d3e",
           textHighlight: "#ecca7444",
         },
       },

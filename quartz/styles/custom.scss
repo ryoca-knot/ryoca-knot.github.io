@@ -2,74 +2,137 @@
 @use "./variables.scss" as *;
 
 // ============================================================================
-// RyoCa portal — white page, 12 thin column lines, one key color per page.
-// Spec: ../ryoca-portal-design.md (sections 4–7)
+// RyoCa portal — D案: one page, no header, a rail at the right edge.
+// Spec: ryoca-d-plan-for-claude-code.md (section 3). Colors are only written here.
 // ============================================================================
 
-// ---- tokens ---------------------------------------------------------------
+// ---- fonts ------------------------------------------------------------------
+// Archivo with its width axis (wdth 62–125) and Instrument Serif Italic, both OFL
+// (licenses next to the files in quartz/static/fonts/)
+@font-face {
+  font-family: "Archivo";
+  src: url("static/fonts/archivo-variable-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("static/fonts/instrument-serif-italic-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+// ---- tokens -----------------------------------------------------------------
 :root {
+  --d-bg: #ffffff;
+  --d-col: #eef0ee;
+  --d-ink: #161a18;
+  --d-sub: #5b635f;
+  --d-line: #d3d8d5;
+  --d-fill: #e8ebe9;
+  --d-on-key: #f4f5f4;
+
+  --key-top: #405b60;
+  --key-about: #2f6f8f;
+  --key-activity: #5b4a8a;
+  --key-trif: #2f5e3f;
+  --key-blog: #8a3549;
+  --key-links: #6b5310;
+
+  // VRChat status dots: the colors carry meaning, so they stay the same in both themes
+  --status-blue: #4a7fd0;
+  --status-green: #3f9a5a;
+  --status-orange: #d0872f;
+  --status-red: #c84a4a;
+
   --wideFont: "Archivo", var(--bodyFont), sans-serif;
   --serifFont: "Instrument Serif", serif;
-  --grid-line: #eef0ee;
-  --jpop: #cf8f7b;
+  --monoFont: var(--codeFont), var(--bodyFont), monospace;
+
+  // gutters: left 40px, right 120px (the 52px rail included)
+  --gutter-l: 40px;
+  --gutter-r: 120px;
+  --rail-w: 52px;
+
+  // older names still used by the subpage styles
+  --grid-line: var(--d-col);
+  --key-on: var(--d-on-key);
+
+  @media all and ($mobile) {
+    --gutter-l: 20px;
+    --gutter-r: 60px;
+    --rail-w: 44px;
+  }
 }
 
 :root[saved-theme="dark"] {
-  --grid-line: #1b1f1d;
-  --jpop: #d79c89;
+  --d-bg: #16202e;
+  --d-col: #1d2939;
+  --d-ink: #e8edf3;
+  --d-sub: #a0acbd;
+  --d-line: #2e3c50;
+  --d-fill: #212d3e;
+  --d-on-key: #121a26;
+
+  --key-top: #9cc4c8;
+  --key-about: #9ccbe2;
+  --key-activity: #c7bbec;
+  --key-trif: #a8dcb5;
+  --key-blog: #f7c6d1;
+  --key-links: #ecca74;
 }
 
-// key color of the page: SiteNav replaces it with the active nav item's color
+// key color of the page: the rail marks the page's item (data-page-key), see RightRail.tsx
 body {
-  --key: #405b60;
-  --key-fill: #405b60;
-  --key-soft: #9cc4c8;
-  --key-on: #f4f5f4;
-  --tertiary: color-mix(in srgb, var(--key) 70%, var(--dark));
+  --key: var(--key-top);
+  --tertiary: color-mix(in srgb, var(--key) 70%, var(--d-ink));
 }
 
-:root[saved-theme="dark"] body {
-  --key: #9cc4c8;
-  --key-on: #121413;
+@each $name in (about, activity, trif, blog, links) {
+  body:has(.right-rail[data-page-key="#{$name}"]) {
+    --key: var(--key-#{$name});
+    --secondary: var(--key-#{$name});
+  }
 }
 
 // ---- page -----------------------------------------------------------------
-// 12 thin vertical lines over the whole page
+// 12 thin vertical lines over the whole page (6 on phones)
+html {
+  scroll-behavior: smooth;
+
+  @media (prefers-reduced-motion: reduce) {
+    scroll-behavior: auto;
+  }
+}
+
 body {
-  background-color: var(--light);
-  background-image: linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-color: var(--d-bg);
+  background-image: linear-gradient(90deg, var(--d-col) 1px, transparent 1px);
   background-size: calc(100% / 12) 100%;
+  color: var(--d-ink);
   font-size: 15px;
   line-height: 2;
+
+  @media all and ($mobile) {
+    background-size: calc(100% / 6) 100%;
+    line-height: 1.9;
+  }
 }
 
-header.site-header {
-  background-color: var(--light);
-  border-bottom-color: var(--lightgray);
-}
-
-// one column, no sidebars; gutters leave room for the vertical tab on the right
+// one column, no sidebars; the right gutter leaves room for the rail
 .page {
   max-width: none;
-}
-
-// the main content sits in a centered column (--content-max); the side margins are at
-// least --gutter-r on both sides so the column stays centered and clear of the tab
-:root {
-  --content-max: 1120px;
-  --article-max: 720px;
 }
 
 .page > #quartz-body {
   display: block;
   max-width: none;
   margin: 0;
-  padding: 0 max(var(--gutter-r), calc((100% - var(--content-max)) / 2)) !important;
-
-  // phone: narrow gutters, the right one leaves room for the tab
-  @media all and ($mobile) {
-    padding: 0 var(--gutter-r) 0 var(--gutter-l) !important;
-  }
+  padding: 0 var(--gutter-r) 0 var(--gutter-l) !important;
 
   & > .sidebar {
     display: none !important;
@@ -82,6 +145,17 @@ header.site-header {
   & .center > hr {
     display: none;
   }
+}
+
+// readable widths inside the content column (subpages)
+:root {
+  --article-max: 720px;
+}
+
+// keyboard focus: always visible
+:focus-visible {
+  outline: 2px solid var(--key);
+  outline-offset: 2px;
 }
 
 // ---- type -----------------------------------------------------------------
