@@ -5,7 +5,8 @@ import { SectionHead } from "./portalParts"
 
 interface Options {
   text: string
-  contact: { label: string; slug: string }
+  // hash: a section of that page, e.g. "links" for the top page
+  contact: { label: string; slug: string; hash?: string }
   gigs: { label: string; slug: string }
 }
 
@@ -19,7 +20,10 @@ export default ((opts: Options) => {
         <SectionHead left="CONTACT_" />
         <p>{opts.text}</p>
         <p class="pill-row">
-          <a class="pill pill-key" href={rel(opts.contact.slug)}>
+          <a
+            class="pill pill-key"
+            href={`${rel(opts.contact.slug)}${opts.contact.hash ? `#${opts.contact.hash}` : ""}`}
+          >
             {opts.contact.label}
           </a>
           <a class="pill pill-line" href={rel(opts.gigs.slug)}>

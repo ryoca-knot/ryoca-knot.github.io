@@ -10,8 +10,8 @@ const blogFolders = ["Diary", "NowListening"]
 
 // ---- portal content -------------------------------------------------------------
 const organizer = { label: "Trifourlium", slug: "trifourlium" }
-// contact: the Links section of the top page (the Links page is going away, D plan 2.3)
-const contact = { label: "お問い合わせ・ブッキング", slug: "links" }
+// contact: the Links section of the top page (the Links page was removed, D plan 2.3)
+const contact = { label: "お問い合わせ・ブッキング", slug: "index", hash: "links" }
 const base = "Niigata, JP"
 const tagLabels = { music: "NOWLISTENING" }
 
@@ -27,7 +27,7 @@ export const sharedPageComponents: SharedLayout = {
         { id: "trifourlium", label: "主催イベント", key: "trif", match: ["trifourlium"] },
         { id: "activity", label: "出演履歴", key: "activity", match: ["events"] },
         { id: "blog", label: "ブログ", key: "blog", match: ["blog", "tags", ...blogFolders] },
-        { id: "links", label: "リンク・コンタクト", key: "links", match: ["links"] },
+        { id: "links", label: "リンク・コンタクト", key: "links" },
       ],
     }),
   ],
@@ -69,7 +69,6 @@ const pageHead = Component.PageHead({
       title: "BLOG",
       sub: "notes & diary",
     },
-    { match: ["links"], label: "LINKS_", title: "LINKS", sub: "accounts & contact" },
   ],
 })
 
@@ -112,8 +111,8 @@ const onePageHome = Component.OnePageHome({
   },
   links: {
     heading: { en: "Links", ja: "リンク集" },
-    // index.md once `links:` has moved there (D plan 2.3); links.md until then
-    sources: ["index", "links"],
+    // index.md frontmatter (moved from links.md, D plan 2.3)
+    sources: ["index"],
     note: [
       "連絡はメール・各種SNSのDMからお願いします。",
       "すでにDiscordで連絡できる方は、そちらの方が反応が早い可能性があります。",
@@ -157,7 +156,6 @@ export const defaultContentPageLayout: PageLayout = {
       }),
       condition: isSlug("trifourlium"),
     }),
-    Component.ConditionalRender({ component: Component.LinkList(), condition: isSlug("links") }),
   ],
   left: [],
   right: [],
