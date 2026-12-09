@@ -1,0 +1,262 @@
+@use "../../styles/variables.scss" as *;
+
+// Right rail (D plan 4): fixed to the right edge on every page
+.right-rail {
+  --rail-top: 24px;
+  position: fixed;
+  top: var(--rail-top);
+  right: env(safe-area-inset-right, 0px);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: var(--rail-w);
+  font-family: var(--bodyFont);
+
+  @media all and ($mobile) {
+    --rail-top: 12px;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+}
+
+.rail-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+// square buttons: search (ink), theme and ↑ (outlined, no right border)
+.rail-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--rail-w);
+  height: var(--rail-w);
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--d-ink);
+  border-right: 0;
+  border-radius: 0;
+  background: var(--d-bg);
+  color: var(--d-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.right-rail .search {
+  min-width: 0;
+  max-width: none;
+  flex-grow: 0;
+}
+
+.right-rail .search > .rail-btn-search {
+  width: var(--rail-w);
+  height: var(--rail-w);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--d-ink);
+  color: var(--d-bg);
+
+  & svg {
+    margin: 0;
+    width: 18px;
+    min-width: 18px;
+  }
+}
+
+.rail-btn-theme {
+  & .icon-sun {
+    display: none;
+  }
+}
+
+:root[saved-theme="dark"] .rail-btn-theme {
+  & .icon-sun {
+    display: block;
+  }
+
+  & .icon-moon {
+    display: none;
+  }
+}
+
+.rail-btn-top {
+  height: 44px;
+  font-size: 18px;
+  line-height: 1;
+  text-decoration: none;
+  background: var(--d-bg);
+
+  &:hover {
+    color: var(--d-ink);
+  }
+}
+
+// table of contents: vertical tabs in each item's color
+.rail-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 2px;
+}
+
+.rail-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 12px 0;
+  writing-mode: vertical-rl;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  color: var(--d-on-key);
+  background: var(--key-top);
+  text-decoration: none;
+  transition: opacity 0.2s;
+
+  &:hover {
+    color: var(--d-on-key);
+    opacity: 0.85;
+  }
+
+  @media all and ($mobile) {
+    padding: 10px 0;
+    font-size: 12px;
+  }
+}
+
+@each $key in (about, trif, activity, blog, links) {
+  .rail-tab[data-k="#{$key}"] {
+    background: var(--key-#{$key});
+  }
+}
+
+// ---- search: a field that opens to the left of the button ---------------------
+// Quartz's container stays a transparent full-screen layer (a click outside closes it)
+.right-rail .search > .search-container {
+  backdrop-filter: none;
+  background: transparent;
+
+  & > .search-space {
+    position: absolute;
+    top: var(--rail-top);
+    right: calc(var(--rail-w) + env(safe-area-inset-right, 0px));
+    width: 380px;
+    margin: 0;
+
+    @media all and ($mobile) {
+      width: calc(100vw - var(--rail-w) - 12px - env(safe-area-inset-right, 0px));
+    }
+
+    & > * {
+      border-radius: 0;
+      margin-bottom: 0;
+      background: var(--d-bg);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    & > .search-layout {
+      border: 1px solid var(--d-ink);
+      border-top: 0;
+      border-right: 0;
+
+      & > div {
+        height: auto;
+        max-height: calc(100dvh - 120px);
+        border-radius: 0;
+      }
+
+      &[data-preview] > .results-container,
+      & > .results-container {
+        flex: 1 1 100%;
+        width: 100%;
+      }
+
+      & .result-card {
+        font-family: var(--bodyFont);
+        line-height: 1.5;
+        color: var(--d-ink);
+
+        &:hover,
+        &:focus,
+        &.focus {
+          background: var(--d-fill);
+        }
+
+        & > h3 {
+          font-size: 15px;
+          font-weight: 700;
+        }
+
+        & > p.card-description {
+          display: -webkit-box;
+          -webkit-line-clamp: 3;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+          font-size: 13px;
+          color: var(--d-sub);
+        }
+      }
+    }
+  }
+}
+
+.rail-search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: var(--rail-w);
+  padding: 0 4px 0 14px;
+  border: 1px solid var(--d-ink);
+  border-right: 0;
+  color: var(--d-ink);
+
+  & > svg {
+    flex-shrink: 0;
+  }
+
+  & > input.search-bar {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: var(--bodyFont);
+    font-size: 15px;
+    color: var(--d-ink);
+
+    &:focus {
+      outline: none;
+    }
+  }
+}
+
+.rail-search-close {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--d-ink);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail-tab {
+    transition: none;
+  }
+}

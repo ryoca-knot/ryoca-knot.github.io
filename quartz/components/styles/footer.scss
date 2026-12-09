@@ -1,33 +1,25 @@
-// two quiet mono lines under a rule: "[NAME] PORTAL" and the copyright
+@use "../../styles/variables.scss" as *;
+
+// 24px under the last section; the rule spans the whole page width (gutters included)
+body .page > #quartz-body > footer,
 footer {
-  display: block;
-  margin: 4rem 0 0;
-  padding: 1.25rem 0 2.5rem;
-  border-top: 1px solid var(--lightgray);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  max-width: none;
+  min-width: 0;
+  margin: 24px calc(-1 * var(--gutter-r)) 0 calc(-1 * var(--gutter-l));
+  padding: 20px var(--gutter-r) 28px var(--gutter-l);
+  border-top: 1px solid var(--d-line);
   font-family: var(--codeFont);
   font-size: 11px;
   line-height: 1.6;
+  color: var(--d-sub);
   text-align: left;
+}
 
-  & p {
-    margin: 0;
-    color: var(--gray);
-  }
-
-  & ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    gap: 1rem;
-
-    &:empty {
-      display: none;
-    }
-  }
-
-  & a {
-    color: var(--gray);
-    font-weight: 400;
-  }
+// subpages: more room between the article and the footer
+body:not([data-slug="index"]) .page > #quartz-body > footer {
+  margin-top: 4rem;
 }

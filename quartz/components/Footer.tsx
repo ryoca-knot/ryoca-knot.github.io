@@ -4,25 +4,18 @@ import style from "./styles/footer.scss"
 interface Options {
   // e.g. "RyoCa"; falls back to the page title
   name?: string
-  links?: Record<string, string>
+  // right-hand note, e.g. "Built with Quartz"
+  note?: string
 }
 
-// One mono line: "[NAME] PORTAL / © [NAME]. All rights reserved."
+// One mono line under a full-width rule: "© RyoCa" on the left, a note on the right
 export default ((opts?: Options) => {
   const Footer: QuartzComponent = ({ displayClass, cfg }: QuartzComponentProps) => {
     const name = opts?.name ?? cfg.pageTitle
-    const links = opts?.links ?? {}
     return (
       <footer class={`${displayClass ?? ""}`}>
-        <p>{name.toUpperCase()} PORTAL</p>
-        <ul>
-          {Object.entries(links).map(([text, link]) => (
-            <li>
-              <a href={link}>{text}</a>
-            </li>
-          ))}
-        </ul>
-        <p>© {name}. All rights reserved.</p>
+        <span>© {name}</span>
+        {opts?.note && <span>{opts.note}</span>}
       </footer>
     )
   }
