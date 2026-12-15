@@ -32,6 +32,16 @@ import PageBand from "./PageBand"
 import BlogNav from "./BlogNav"
 import AboutProfile from "./AboutProfile"
 import ListMeta from "./ListMeta"
+import PortalHome from "./PortalHome"
+import PageHead from "./PageHead"
+import LinkList from "./LinkList"
+import ContactBlock from "./ContactBlock"
+import EventOverview from "./EventOverview"
+import RightRail from "./RightRail"
+import OnePageHome from "./OnePageHome"
+import EHome from "./EHome"
+import EPage from "./EPage"
+import RecentPosts, { TagPosts } from "./EPosts"
 
 export {
   ArticleTitle,
@@ -68,4 +78,15 @@ export {
   BlogNav,
   AboutProfile,
   ListMeta,
+  PortalHome,
+  PageHead,
+  LinkList,
+  ContactBlock,
+  EventOverview,
+  RightRail,
+  OnePageHome,
+  EHome,
+  EPage,
+  RecentPosts,
+  TagPosts,
 }

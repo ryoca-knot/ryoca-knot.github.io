@@ -1,0 +1,240 @@
+@use "../../styles/variables.scss" as *;
+
+// Subpages (E plan 6.1, 6.2)
+
+// About / Trifourlium: EPage lays out the Markdown body, so Quartz's own copy is hidden
+body:is([data-slug="about"], [data-slug="trifourlium"]) .center > article {
+  display: none;
+}
+
+// section heading: a smaller version of the top page's rows
+.e-sec {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 56px 0 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--e-ink);
+  font-weight: 400;
+  color: var(--e-ink);
+
+  @media all and ($mobile) {
+    margin-top: 40px;
+  }
+}
+
+.e-sec-en {
+  font-family: var(--wideFont);
+  font-weight: 400;
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.e-sec-ja {
+  font-family: var(--bodyFont);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+// the opening paragraphs of a page: up to 760px
+.e-lead {
+  max-width: 760px;
+  padding: 20px 14px;
+  line-height: 2;
+
+  & p {
+    margin: 0;
+  }
+}
+
+.e-page,
+.e-lead {
+  & a,
+  & a.internal,
+  & a.external {
+    padding: 0;
+    border-radius: 0;
+    color: inherit;
+    font-weight: inherit;
+    background: none;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: color-mix(in srgb, var(--key) 70%, transparent);
+    text-underline-offset: 4.5px;
+    transition: text-decoration-color 0.15s;
+
+    &:hover {
+      color: inherit;
+      text-decoration-color: var(--key);
+    }
+  }
+
+  & a.e-card {
+    text-decoration: none;
+  }
+
+  & .external-icon {
+    display: none;
+  }
+}
+
+// Trifourlium: the hashtag in the opening, bold in the page's color
+body[data-slug="trifourlium"] .e-lead a {
+  font-weight: 700;
+  color: var(--key);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--key);
+    text-decoration: underline;
+  }
+}
+
+// small label over a block ("アバター", "ステータス")
+.e-lbl {
+  margin: 0;
+  padding: 14px 14px 6px;
+  font-size: 12px;
+  color: var(--e-sub);
+
+  .e-kv + &,
+  .e-cells + & {
+    padding-top: 20px;
+  }
+}
+
+.e-prose {
+  line-height: 2;
+
+  & p {
+    margin: 0;
+  }
+
+  & ul {
+    margin: 6px 0 14px;
+    padding-left: 1.2em;
+  }
+
+  & .e-prose-lead {
+    font-weight: 700;
+  }
+}
+
+.e-cells > li {
+  padding-block: 12px;
+}
+
+// About: photo / name, reading and bio / roles
+.e-profile-photo {
+  & img,
+  & .e-ph {
+    display: block;
+    width: 100%;
+    height: 200px;
+    margin: 0;
+    object-fit: cover;
+    border-radius: 0;
+    background: var(--e-fill);
+  }
+}
+
+.e-profile-text {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+
+  & p {
+    margin: 10px 0 0;
+    line-height: 1.9;
+  }
+}
+
+.e-profile-roles {
+  & p {
+    margin: 0;
+    font-size: 11px;
+  }
+
+  & ul {
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    font-weight: 500;
+    line-height: 2;
+  }
+}
+
+// Trifourlium: members (name / role / X, Link)
+.e-members {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.e-member > .e-c {
+  padding-block: 10px;
+}
+
+.e-member-name {
+  font-weight: 700;
+}
+
+.e-member-links {
+  color: var(--e-sub);
+}
+
+@media all and ($mobile) {
+  .e-profile-photo {
+    & img,
+    & .e-ph {
+      width: 96px;
+      height: 96px;
+    }
+  }
+
+  // name and X / Link on one line, the role under them
+  .e-member {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 10px 14px;
+
+    & > .e-c {
+      padding: 0;
+      border: 0 !important;
+    }
+
+    & > .e-member-name {
+      grid-column: 1;
+    }
+
+    & > .e-member-links {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    & > .e-member-role {
+      grid-column: 1 / -1;
+      font-size: 14px;
+    }
+  }
+
+  .e-cells {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    & > li.e-br {
+      border-right: 1px solid var(--e-line);
+      border-bottom: 1px solid var(--e-line);
+    }
+
+    & > li:nth-child(odd) {
+      border-right: 1px solid var(--e-line);
+    }
+
+    & > li:nth-child(even) {
+      border-right: 0;
+    }
+  }
+}

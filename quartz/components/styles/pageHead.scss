@@ -1,0 +1,97 @@
+@use "../../styles/variables.scss" as *;
+
+// Head of the subpages (E plan 6.1)
+.e-home-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 12px;
+  font-family: var(--wideFont);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--e-ink);
+  text-decoration: none;
+  transition: color 0.15s;
+
+  &:hover {
+    color: var(--key);
+  }
+}
+
+// the big page name: one line in 1000px even for TRIFOURLIUM
+.e-ptitle {
+  margin: 8px 0 0;
+  font-family: var(--wideFont);
+  font-weight: 400;
+  font-size: clamp(56px, 13vw, 148px);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  color: var(--key);
+  overflow-wrap: anywhere;
+}
+
+// blog posts: the Japanese title
+.e-ptitle-ja {
+  margin-top: 16px;
+  font-family: var(--bodyFont);
+  font-weight: 700;
+  font-size: clamp(28px, 4.4vw, 48px);
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--e-ink);
+}
+
+.e-head-back {
+  margin: 16px 0 0;
+
+  & .e-pill {
+    border-color: var(--e-ink);
+  }
+}
+
+// the line under the name: Japanese name / date and reading time
+.e-head-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 6px 24px;
+  padding: 28px 0 14px;
+  border-bottom: 3px solid var(--e-ink);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.e-head-date {
+  font-family: var(--monoFont);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.e-head-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+
+  & a {
+    color: var(--e-ink);
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--key);
+    }
+  }
+}
+
+@media all and ($mobile) {
+  .e-head-meta {
+    padding-top: 18px;
+    font-size: 14px;
+  }
+}

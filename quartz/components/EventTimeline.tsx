@@ -1,117 +1,106 @@
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
 import { classNames } from "../util/lang"
 import { formatEventDate, readEvents, SiteEvent, splitEvents } from "./siteData"
+import { ESec } from "./EPage"
 import style from "./styles/eventTimeline.scss"
-// @ts-ignore
-import script from "./scripts/eventTimeline.inline"
 
-export function EventItem({ event }: { event: SiteEvent }) {
+interface Options {
+  // "出演 59 回 / 今後の予定 0 件"
+  counts: { past: [string, string]; upcoming: [string, string] }
+  upcoming: { en: string; ja: string; empty: string }
+  past: { en: string; ja: string }
+  // the role shown as a label in the page's color
+  highlightRole: string
+  // venue when an entry has none
+  defaultVenue: string
+}
+
+function Gigs({ events, opts }: { events: SiteEvent[]; opts: Options }) {
   return (
-    <li class="event-item">
-      <span class="event-date">{formatEventDate(event.date)}</span>
-      <div class="event-body">
-        <span class="event-title">
-          {event.url ? (
-            <a href={event.url} class="external" target="_blank" rel="noopener noreferrer">
-              {event.title}
-            </a>
-          ) : (
-            event.title
-          )}
-        </span>
-        <span class="event-meta">
-          {event.role && <span class="event-role">{event.role}</span>}
-          {event.venue && <span class="event-venue">@ {event.venue}</span>}
-        </span>
-        {event.note && <span class="event-note">{event.note}</span>}
-      </div>
-    </li>
+    <ul class="e-gigs">
+      {events.map((e) => (
+        <li class="e-g3 e-bb e-gig">
+          <span class="e-c e-br e-gig-date">{formatEventDate(e.date)}</span>
+          <span class="e-c e-br e-gig-title">
+            {e.url ? (
+              <a href={e.url} target="_blank" rel="noopener noreferrer">
+                {e.title}
+              </a>
+            ) : (
+              e.title
+            )}
+            {e.note && <span class="e-gig-note">{e.note}</span>}
+          </span>
+          <span class="e-c e-gig-where">
+            <span class="e-gig-venue">@ {e.venue ?? opts.defaultVenue}</span>
+            {e.role &&
+              (e.role === opts.highlightRole ? (
+                <span class="e-chip">{e.role}</span>
+              ) : (
+                <span class="e-gig-role">{e.role}</span>
+              ))}
+          </span>
+        </li>
+      ))}
+    </ul>
   )
 }
 
-// Renders the `events:` frontmatter array of the current page as a timeline
-export default (() => {
+// Gigs page (E plan 6.2): the `events:` frontmatter of the page as the counts, the years,
+// UPCOMING and PAST (one block per year, newest first)
+export default ((opts: Options) => {
   const EventTimeline: QuartzComponent = ({ fileData, displayClass }: QuartzComponentProps) => {
-    const events = readEvents(fileData)
-    const { upcoming, past } = splitEvents(events)
+    const { upcoming, past } = splitEvents(readEvents(fileData))
 
-    // group past events by year (already sorted newest first)
     const byYear = new Map<string, SiteEvent[]>()
     for (const e of past) {
       const year = e.date.slice(0, 4)
       byYear.set(year, [...(byYear.get(year) ?? []), e])
     }
 
-    const years = [...byYear.entries()]
-
-    // main column: upcoming + one collapsible block per year (all closed by default);
-    // left column: year index that jumps to (and opens) each year
     return (
-      <div class={classNames(displayClass, "event-timeline")}>
-        <div class="event-main">
-          <p class="event-summary">
-            出演 {past.length} 回 / 今後の予定 {upcoming.length} 件
-          </p>
-
-          <h2 id="upcoming">今後の予定</h2>
-          {upcoming.length > 0 ? (
-            <ul class="event-list upcoming">
-              {upcoming.map((e) => (
-                <EventItem event={e} />
-              ))}
-            </ul>
-          ) : (
-            <p class="event-empty">いまのところ予定はありません。</p>
-          )}
-
-          <h2>過去の出演</h2>
-          {past.length === 0 && <p class="event-empty">随時更新します、お待ちください。</p>}
-          {years.map(([year, items]) => (
-            <details class="event-year" id={`year-${year}`}>
-              <summary>
-                {year} <span class="event-count">{items.length}件</span>
-              </summary>
-              <ul class="event-list">
-                {items.map((e) => (
-                  <EventItem event={e} />
-                ))}
-              </ul>
-            </details>
-          ))}
+      <div class={classNames(displayClass, "e-events")}>
+        <div class="e-events-bar">
+          <span>
+            {opts.counts.past[0]} <b class="e-big-n">{past.length}</b> {opts.counts.past[1]} /{" "}
+            {opts.counts.upcoming[0]} <b class="e-big-n">{upcoming.length}</b>{" "}
+            {opts.counts.upcoming[1]}
+          </span>
+          <span class="e-events-years">
+            {[...byYear.entries()].map(([year, items]) => (
+              <a class="e-pill" href={`#y${year}`}>
+                {year}
+                <span class="e-pill-n">{items.length}</span>
+              </a>
+            ))}
+          </span>
         </div>
 
-        <nav class="event-index" aria-label="年ごとの目次">
-          <ul>
-            <li>
-              <a href="#upcoming">
-                今後の予定<span>{upcoming.length}</span>
-              </a>
-            </li>
-            {years.map(([year, items]) => (
-              <li>
-                <a href={`#year-${year}`}>
-                  {year}
-                  <span>{items.length}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          {years.length > 1 && (
-            <p class="event-toggle-all">
-              <button type="button" data-open="true">
-                すべて開く
-              </button>
-              <button type="button" data-open="false">
-                すべて閉じる
-              </button>
-            </p>
+        <section>
+          <ESec en={opts.upcoming.en} ja={opts.upcoming.ja} />
+          {upcoming.length > 0 ? (
+            <Gigs events={upcoming} opts={opts} />
+          ) : (
+            <p class="e-gigs-empty">{opts.upcoming.empty}</p>
           )}
-        </nav>
+        </section>
+
+        <section>
+          <ESec en={opts.past.en} ja={opts.past.ja} />
+          {[...byYear.entries()].map(([year, items]) => (
+            <>
+              <div class="e-year" id={`y${year}`}>
+                <span class="e-year-n">{year}</span>
+                <span class="e-sub">{items.length}件</span>
+              </div>
+              <Gigs events={items} opts={opts} />
+            </>
+          ))}
+        </section>
       </div>
     )
   }
 
   EventTimeline.css = style
-  EventTimeline.afterDOMLoaded = script
   return EventTimeline
-}) satisfies QuartzComponentConstructor
+}) satisfies QuartzComponentConstructor<Options>

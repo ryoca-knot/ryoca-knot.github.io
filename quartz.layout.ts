@@ -1,172 +1,144 @@
 import { PageLayout, SharedLayout } from "./quartz/cfg"
 import * as Component from "./quartz/components"
 import ChangeLog from "./quartz/components/ChangeLog"
+import { isPost } from "./quartz/components/siteData"
 
 const isSlug = (slug: string) => (page: { fileData: { slug?: string } }) =>
   page.fileData.slug === slug
 
 // folders that hold blog posts; with tag pages and tagged posts they make up "Blog"
 const blogFolders = ["Diary", "NowListening"]
-const isBlog = (page: { fileData: { slug?: string; frontmatter?: { tags?: string[] } } }) => {
-  const slug = page.fileData.slug ?? ""
-  return (
-    ["blog", "tags", ...blogFolders].some((s) => slug === s || slug.startsWith(s + "/")) ||
-    (page.fileData.frontmatter?.tags ?? []).length > 0
-  )
-}
-
-// Blog left column: categories (= tags) and the latest posts; every other page has no sidebars
-const blogSidebar = [
-  Component.ConditionalRender({
-    component: Component.BlogNav({ title: "Category", labels: { music: "NowListening" } }),
-    condition: isBlog,
-  }),
-  Component.ConditionalRender({
-    component: Component.RecentNotes({
-      title: "Recent Updates",
-      limit: 5,
-      showTags: false,
-      filter: (f) => (f.frontmatter?.tags ?? []).length > 0,
-    }),
-    condition: isBlog,
-  }),
-]
+const tagLabels = { music: "NowListening" }
 
 // components shared across all pages
 export const sharedPageComponents: SharedLayout = {
   head: Component.Head(),
-  // full-width navigation bar at the top of every page
+  // no header bar (E plan 4): search, light/dark and ↑ are buttons fixed to the right edge
+  // (with a home button on subpages). SiteNav.tsx is kept but no longer used.
   header: [
-    Component.SiteNav({
-      // the site title links home; colors are the hover / active underline per item
-      links: [
-        {
-          label: "About",
-          slug: "about",
-          key: "about",
-          color: { light: "#2f6f8f", dark: "#9ccbe2" },
-        },
-        {
-          label: "Activity",
-          slug: "events",
-          key: "activity",
-          color: { light: "#5b4a8a", dark: "#c7bbec" },
-        },
-        {
-          label: "Trifourlium",
-          slug: "trifourlium",
-          key: "trif",
-          color: { light: "#2f5e3f", dark: "#a8dcb5" },
-        },
-        {
-          label: "Blog",
-          slug: "blog",
-          match: ["blog", "tags", ...blogFolders],
-          key: "blog",
-          color: { light: "#8a3549", dark: "#f7c6d1" },
-        },
-        {
-          label: "Links",
-          slug: "links",
-          key: "links",
-          color: { light: "#6b5310", dark: "#ecca74" },
-        },
+    Component.RightRail({
+      // the item (color) of each subpage, as in SiteNav's slug / match
+      pages: [
+        { key: "about", match: ["about"] },
+        { key: "trif", match: ["trifourlium"] },
+        { key: "activity", match: ["events"] },
+        { key: "blog", match: ["blog", "tags", ...blogFolders] },
       ],
-      components: [Component.Search(), Component.Darkmode(), Component.ReaderMode()],
     }),
   ],
   // PageLayout has no afterBody, so page-specific widgets live here behind ConditionalRender
   afterBody: [
     Component.ConditionalRender({
-      component: Component.EventTimeline(),
+      component: Component.EventTimeline({
+        counts: { past: ["出演", "回"], upcoming: ["今後の予定", "件"] },
+        upcoming: { en: "Upcoming", ja: "今後の予定", empty: "いまのところ予定はありません。" },
+        past: { en: "Past", ja: "過去の出演" },
+        highlightRole: "Organizer",
+        defaultVenue: "VRChat",
+      }),
       condition: isSlug("events"),
     }),
     ChangeLog(),
-    //LikeButton(),
+    Component.ConditionalRender({
+      component: Component.RecentPosts({ en: "Recent", ja: "最近の更新", limit: 5 }),
+      condition: ({ fileData }) => isPost(fileData),
+    }),
   ],
-  // no account links here: they are on the Links page
-  footer: Component.Footer({ links: {} }),
+  footer: Component.Footer({ name: "RyoCa", note: "Built with Quartz" }),
 }
 
-// home: intro + one row per topic; `key` matches the SiteNav link it underlines on hover
-const homeHero = Component.HomeHero({
-  // the avatar opens About; fill = the About nav link's color
-  avatarLink: { slug: "about", label: "About me", key: "about", fill: "#2f6f8f" },
-  topics: [
-    {
-      key: "trif",
-      title: "Trifourlium",
-      subtitle: "主催イベント",
-      description:
-        "植物園をモチーフにしたワールド「TEIEN」で開いている、VRChatの音楽イベントです",
-      button: "イベントについて",
-      slug: "trifourlium",
-      color: "#a8dcb5",
-      fill: "#2f5e3f",
-    },
-    {
-      key: "blog",
-      title: "Blog",
-      subtitle: "日記と音楽",
-      description:
-        "日記や音楽など、テキストで残したいものを置いています", // no break before を
-      button: "記事一覧へ",
-      slug: "blog",
-      color: "#f7c6d1",
-      fill: "#8a3549",
-    },
-    {
-      key: "links",
-      title: "Links",
-      subtitle: "連絡先とアカウント",
-      description:
-        "X、Discord、Twitch、Mixcloud、Bandcamp などのアカウントをまとめています。連絡は X、Discord、メールの順にお願いします。",
-      button: "リンク集へ",
-      slug: "links",
-      color: "#ecca74",
-      fill: "#6b5310",
-    },
+// subpage heads (E plan 6.1): the big name (a design word) and the page's Japanese name
+const pageHead = Component.PageHead({
+  blogSlug: "blog",
+  blogBack: "← Blog",
+  tagLabels,
+  pages: [
+    { match: ["about"], title: "About", label: "About me" },
+    { match: ["trifourlium"], title: "Trifourlium", label: "主催イベント" },
+    { match: ["events"], title: "Activity", label: "出演履歴" },
+    { match: ["blog", "tags", ...blogFolders], title: "Blog", label: "ブログ" },
   ],
+})
+
+// top page (E plan 5): the logo and five headline rows that open in place.
+// The texts below are shown only on the top page; everything else is read from content/
+// (index.md frontmatter, trifourlium.md, events.md, blog.md, the posts, links: in index.md)
+const eHome = Component.EHome({
+  about: {
+    title: "About",
+    slug: "about",
+    more: "プロフィールの詳細とVRChatを見る",
+  },
+  trifourlium: {
+    title: "Trifourlium",
+    slug: "trifourlium",
+    intro: 2,
+    linksSection: "各種リンク",
+    more: "イベント概要と主要メンバーを見る",
+    // picture behind the row (the default flyer, for now in place of a TEIEN photo)
+    image: "static/trifourlium-live.png",
+  },
+  activity: { title: "Activity", image: "static/activity-mogra.jpg" },
+  blog: {
+    title: "Blog",
+    slug: "blog",
+    intro: "新しい記事から順に並んでいます。",
+    more: "記事一覧を見る",
+    labels: tagLabels,
+  },
+  links: {
+    title: "Links & Contact",
+    // index.md frontmatter (moved from links.md, plan 2.3)
+    sources: ["index"],
+    note: [
+      "連絡はメール・各種SNSのDMからお願いします。",
+      "すでにDiscordで連絡できる方は、そちらの方が反応が早い可能性があります。",
+    ],
+    idStyle: ["mail", "x", "discord"],
+    first: "mail",
+  },
 })
 
 // components for pages that display a single page (e.g. a single note)
 export const defaultContentPageLayout: PageLayout = {
   beforeBody: [
-    // the home hero replaces the whole page on the home page (homeHero.scss hides the rest)
-    Component.ConditionalRender({ component: homeHero, condition: isSlug("index") }),
-    // every other page: title band in the page's key color
+    // home: the top replaces the page (eHome.scss hides the Markdown body)
+    Component.ConditionalRender({ component: eHome, condition: isSlug("index") }),
     Component.ConditionalRender({
-      component: Component.PageBand({
-        components: [
-          Component.Breadcrumbs(),
-          Component.ArticleTitle(),
-          Component.ContentMeta(),
-          Component.TagList(),
-        ],
-      }),
+      component: pageHead,
       condition: (page) => page.fileData.slug !== "index",
     }),
-    Component.ConditionalRender({ component: Component.LinkCards(), condition: isSlug("links") }),
-  ],
-  left: [
-    // About: profile (photo / name / short bio / roles) laid out like the Blog sidebar
+    // About / Trifourlium: the Markdown body laid out in the E grid (ePage.scss hides the
+    // plain copy). The English words of the headings are decoration (6.1)
     Component.ConditionalRender({
-      component: Component.AboutProfile(),
+      component: Component.EPage({
+        en: { プロフィール: "Profile", VRChat: "VRChat" },
+        profile: { roles: "ROLES" },
+      }),
       condition: isSlug("about"),
     }),
-    ...blogSidebar,
+    Component.ConditionalRender({
+      component: Component.EPage({
+        en: { イベント概要: "Overview", 各種リンク: "Links", 主要メンバー: "Members" },
+        linksSection: "各種リンク",
+      }),
+      condition: isSlug("trifourlium"),
+    }),
   ],
+  left: [],
   right: [],
 }
 
 // components for pages that display lists of pages  (e.g. tags or folders)
 export const defaultListPageLayout: PageLayout = {
   beforeBody: [
-    Component.PageBand({
-      // the post count sits on the date line, so the band matches the other pages
-      components: [Component.Breadcrumbs(), Component.ArticleTitle(), Component.ListMeta()],
+    pageHead,
+    Component.ConditionalRender({
+      component: Component.TagPosts(),
+      condition: ({ fileData }) =>
+        (fileData.slug ?? "").startsWith("tags/") && fileData.slug !== "tags/index",
     }),
   ],
-  left: blogSidebar,
+  left: [],
   right: [],
 }

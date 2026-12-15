@@ -51,7 +51,8 @@ export const BlogPage: QuartzEmitterPlugin = () => {
   const opts: FullPageLayout = {
     ...sharedPageComponents,
     ...defaultListPageLayout,
-    pageBody: BlogContent(),
+    // category names shown on the buttons (tags otherwise capitalized)
+    pageBody: BlogContent({ labels: { music: "NowListening" } }),
   }
 
   const { head: Head, header, beforeBody, pageBody, afterBody, left, right, footer: Footer } = opts

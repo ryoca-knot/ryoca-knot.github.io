@@ -114,44 +114,46 @@ const config: QuartzConfig = {
     analytics: {
       provider: "plausible",
     },
-    locale: "en-US",
+    // ja-JP: <html lang="ja"> so browsers offer their own translation (no JA/EN toggle)
+    locale: "ja-JP",
     baseUrl: "ryoca-knot.github.io",
     ignorePatterns: ["private", "templates", ".obsidian"],
     defaultDateType: "modified",
     theme: {
       fontOrigin: "googleFonts",
       cdnCaching: true,
-      // 見出しは明朝、本文はゴシック（ホームのデザインに合わせる）。
-      // Zen Kaku Gothic New は 600 とイタリックが無いので、読み込む太さを明示する
+      // 日本語は見出し・本文とも Zen Kaku Gothic New（E案 3.2）。英字の大きな文字（Archivo、幅の
+      // 軸あり）は quartz/static/fonts/ のファイルを custom.scss の @font-face で読み込む
+      // （Google Fonts の読み込みでは Archivo の幅の軸を指定できないため）
       typography: {
-        header: { name: "Zen Old Mincho", weights: [400, 600] },
+        header: { name: "Zen Kaku Gothic New", weights: [400, 500, 700] },
         body: { name: "Zen Kaku Gothic New", weights: [400, 500, 700], includeItalic: false },
         code: "IBM Plex Mono",
       },
-      // secondary はキーカラーの既定値（ホーム背景の青緑）。各ページでは、ナビで選択中の
-      // 項目の色に置き換わる（SiteNav.tsx）。tertiary / highlight は custom.scss で
-      // そのキーカラーから作る
+      // E案の色（custom.scss の --e-* と同じ値。ダークはネイビー）。Quartz 標準の部品（検索の
+      // 結果など）もこの色になる。secondary / tertiary は既定では文字の色で、各ページでは
+      // custom.scss がその項目の色（--key-*）に置き換える
       colors: {
         lightMode: {
-          light: "#f2f3f2", // ページ背景・ナビ背景（グレー）
-          lightgray: "#dcdedc", // 区切り線・枠線・検索窓
-          gray: "#6b706e", // メタ情報・サブテキスト
-          darkgray: "#2e3335", // 本文テキスト
-          dark: "#1c2124", // 見出し・強調
-          secondary: "#405b60", // キーカラー（既定：青緑）
-          tertiary: "#2b4044", // ホバー時
-          highlight: "rgba(64, 91, 96, 0.1)",
-          textHighlight: "#ecca7466", // マーカー（Links の金色）
+          light: "#ffffff", // --e-bg
+          lightgray: "#d3d8d5", // --e-line
+          gray: "#5b635f", // --e-sub
+          darkgray: "#161a18", // --e-ink
+          dark: "#161a18", // --e-ink
+          secondary: "#161a18", // --e-ink
+          tertiary: "#161a18",
+          highlight: "#e8ebe9", // --e-fill
+          textHighlight: "#ecca7466",
         },
         darkMode: {
-          light: "#161a1c",
-          lightgray: "#2c3235",
-          gray: "#9aa09d",
-          darkgray: "#d3d6d4",
-          dark: "#eef0ee",
-          secondary: "#9cc4c8",
-          tertiary: "#c3dde0",
-          highlight: "rgba(156, 196, 200, 0.12)",
+          light: "#16202e",
+          lightgray: "#2e3c50",
+          gray: "#a0acbd",
+          darkgray: "#e8edf3",
+          dark: "#e8edf3",
+          secondary: "#e8edf3",
+          tertiary: "#e8edf3",
+          highlight: "#212d3e",
           textHighlight: "#ecca7444",
         },
       },

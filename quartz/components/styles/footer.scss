@@ -1,39 +1,20 @@
-// one quiet line: credit on the left, links on the right (same as the home footer).
-// No top rule: the page already draws an <hr> above the page footer
-footer {
+@use "../../styles/variables.scss" as *;
+
+// Footer (E plan 5.7): 40px under the content, a --e-line rule across the screen, the text in
+// the same 1000px column as the content (custom.scss gives the left / right padding)
+body .page > #quartz-body > footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: baseline;
-  gap: 8px 24px;
-  margin: 2rem 0 3rem;
-  font-size: 13px;
+  gap: 8px;
+  margin-top: 40px;
+  padding-top: 20px;
+  padding-bottom: 28px;
+  border-top: 1px solid var(--e-line);
+  font-family: var(--codeFont);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--e-sub);
   text-align: left;
-
-  & p {
-    margin: 0;
-    color: var(--gray);
-  }
-
-  & ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: row;
-    gap: 1rem;
-  }
-
-  & a {
-    color: var(--darkgray);
-    font-weight: 400;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.28em;
-
-    &:hover {
-      color: var(--darkgray);
-      text-decoration-thickness: 2px;
-    }
-  }
+  opacity: 1;
 }

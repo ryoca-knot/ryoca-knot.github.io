@@ -1,0 +1,427 @@
+@use "../../styles/variables.scss" as *;
+
+// Top page (E plan 5). Colors come from the tokens in custom.scss only.
+
+// only the top is shown on "index", not the Markdown body
+body[data-slug="index"] {
+  & .center > article,
+  & .center > hr,
+  & .page-footer {
+    display: none;
+  }
+}
+
+.e-home {
+  color: var(--e-ink);
+
+  & p {
+    margin: 0;
+  }
+
+  & a {
+    color: inherit;
+    font-weight: inherit;
+  }
+}
+
+// ---- logo (5.1) ------------------------------------------------------------------
+.e-top {
+  padding: 16px 0 40px;
+}
+
+// the logo image: the whole column on phones, up to 780px on wide screens
+.e-logo {
+  margin: 0;
+  line-height: 0;
+
+  & img {
+    display: block;
+    width: min(100%, 780px);
+    height: auto;
+    margin: 0;
+    border-radius: 0;
+  }
+}
+
+.e-logo-dark {
+  display: none !important;
+}
+
+:root[saved-theme="dark"] {
+  & .e-logo-light {
+    display: none !important;
+  }
+
+  & .e-logo-dark {
+    display: block !important;
+  }
+}
+
+// ---- headline rows (5.2) --------------------------------------------------------
+.e-list {
+  border-top: 3px solid var(--e-ink);
+  border-bottom: 3px solid var(--e-ink);
+}
+
+@each $key in (about, trif, activity, blog, links) {
+  .e-list [data-k="#{$key}"] {
+    --key: var(--key-#{$key});
+  }
+}
+
+.e-row > summary,
+.e-go {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  box-sizing: border-box;
+  min-height: 96px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--e-ink);
+  color: var(--e-ink);
+  list-style: none;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--e-ink);
+  }
+}
+
+.e-row > summary::-webkit-details-marker,
+.e-row > summary::marker {
+  display: none;
+  content: "";
+}
+
+.e-h {
+  font-family: var(--wideFont);
+  font-weight: 400;
+  font-size: clamp(38px, 6.2vw, 76px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  transition: color 0.15s;
+}
+
+.e-row[open] > summary .e-h,
+.e-row > summary:hover .e-h,
+.e-go:hover .e-h {
+  color: var(--key);
+}
+
+.e-row[open] > summary {
+  border-bottom-color: transparent;
+}
+
+// the triangle sits at the right end, with or without a picture
+.e-list .e-tri {
+  margin-left: auto;
+}
+
+.e-row[open] > summary .e-tri {
+  transform: rotate(180deg);
+}
+
+// a picture behind the row (About: the profile picture, Trifourlium: the flyer), cropped
+// to a thin strip that fills the gap between the heading and the triangle. It fades
+// out at both ends, so it is plainest in the middle of the gap and the texts stay clear.
+// --row-bg-x / --row-bg-y: which part of the picture shows
+.e-row-pic {
+  position: relative;
+  overflow: hidden;
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-width: 48px;
+  margin-block: -10px;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 70%, transparent 100%);
+}
+
+// the picture covers the strip, then zooms in around the chosen point (--row-bg-zoom),
+// so its top and bottom stay on the edges of the row at any width
+.e-row-pic::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--row-bg) var(--row-bg-x, 50%) var(--row-bg-y, 50%) / cover no-repeat;
+  transform: scale(var(--row-bg-zoom, 1));
+  transform-origin: var(--row-bg-x, 50%) var(--row-bg-y, 50%);
+}
+
+.e-panel {
+  padding: 8px 0 40px;
+  border-bottom: 1px solid var(--e-ink);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+// ---- About (5.3) ------------------------------------------------------------------
+.e-about-photo {
+  & img,
+  & .e-ph {
+    display: block;
+    width: 100%;
+    height: 200px;
+    margin: 0;
+    object-fit: cover;
+    border-radius: 0;
+    background: var(--e-fill);
+  }
+}
+
+.e-about-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.e-about-head {
+  display: flex;
+  flex-direction: column;
+}
+
+.e-about-reading {
+  font-size: 14px;
+  color: var(--e-sub);
+}
+
+.e-about-origin {
+  font-size: 14px;
+}
+
+.e-home .e-about-bio {
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 2;
+}
+
+// ---- Trifourlium (5.4) --------------------------------------------------------------
+.e-trif-intro {
+  line-height: 2;
+
+  & p {
+    margin: 0;
+  }
+
+  & .external-icon {
+    display: none;
+  }
+
+  // the hashtag: bold, in the item's color
+  & a {
+    font-weight: 700;
+    color: var(--key-trif);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--key-trif);
+      text-decoration: underline;
+    }
+  }
+}
+
+// ---- Blog (5.5) ---------------------------------------------------------------------
+.e-arrows {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 0 4px;
+}
+
+.e-arrow {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--e-ink);
+  border-radius: 50%;
+  background: none;
+  color: var(--e-ink);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+}
+
+.e-blog-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 14px;
+}
+
+.e-blog-intro {
+  font-size: 15px;
+}
+
+.e-blog-legend {
+  font-size: 13px;
+  color: var(--e-sub);
+}
+
+.e-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+// one row of cards that scrolls sideways, three to a screen, stopping card by card
+.e-track {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-top: 1px solid var(--e-line);
+  border-bottom: 1px solid var(--e-line);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.e-post {
+  flex: 0 0 calc(100% / 3);
+  box-sizing: border-box;
+  margin: 0;
+  scroll-snap-align: start;
+  border-right: 1px solid var(--e-line);
+
+  &[hidden] {
+    display: none;
+  }
+
+  & > a {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 190px;
+    padding: 20px 14px;
+    color: var(--e-ink);
+    text-decoration: none;
+
+    &:hover .e-post-title {
+      color: var(--key);
+    }
+  }
+}
+
+.e-post-date {
+  font-family: var(--monoFont);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--e-sub);
+}
+
+.e-post-title {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.6;
+  transition: color 0.15s;
+}
+
+.e-post-tags {
+  margin-top: auto;
+  font-size: 13px;
+  color: var(--e-sub);
+}
+
+// ---- Links & Contact (5.6) ----------------------------------------------------------
+.e-links-note {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+// ---- phones (7.2) -------------------------------------------------------------------
+@media all and ($mobile) {
+  .e-row > summary,
+  .e-go {
+    gap: 12px;
+    min-height: 72px;
+  }
+
+  // rows with a picture: the heading keeps its own width, the picture fills the rest
+  .e-row-bg .e-h {
+    flex: 0 1 auto;
+  }
+
+  // a narrower picture so a wide heading (TRIFOURLIUM) still leaves room for the triangle
+  .e-row-pic {
+    min-width: 24px;
+  }
+
+  // a long heading (LINKS & CONTACT) may wrap; the triangle stays at the right end.
+  // On very narrow screens the size follows the width so the longest word (TRIFOURLIUM,
+  // about 6.6 times the font size) still fits beside the picture and the triangle:
+  // row = 100vw - 80px, picture 24px + triangle 44px + gaps 24px.
+  // min-width: 0 lets the heading give way, so the triangles stay in line whatever happens.
+  .e-h {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: clamp(10px, min(8vw, calc((100vw - 176px) / 6.65)), 40px);
+  }
+
+  .e-tri {
+    margin-left: auto;
+  }
+
+  // About: a larger square photo with the name, reading and origin beside it,
+  // the introduction under both, full width
+  .e-g3.e-about {
+    grid-template-columns: 116px minmax(0, 1fr);
+    column-gap: 14px;
+    padding: 20px 14px;
+  }
+
+  .e-g3 > .e-about-photo.e-br {
+    grid-column: 1;
+    padding: 0;
+    border: 0;
+
+    & img,
+    & .e-ph {
+      width: 116px;
+      height: 116px;
+    }
+  }
+
+  .e-about-text {
+    display: contents;
+  }
+
+  .e-about-head {
+    grid-column: 2;
+    align-self: center;
+  }
+
+  .e-home .e-about-bio {
+    grid-column: 1 / -1;
+    margin-top: 16px;
+  }
+
+  .e-filters {
+    margin-left: 0;
+  }
+
+  .e-blog-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  // one card at 80%, the edge of the next one showing
+  .e-post {
+    flex-basis: 80%;
+  }
+}

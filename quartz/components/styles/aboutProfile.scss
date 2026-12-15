@@ -1,113 +1,40 @@
 @use "../../styles/variables.scss" as *;
 
-// About: profile in the left column, styled like the Blog sidebar (blogNav.scss):
-// small uppercase headings, thin rules between sections, small body text
-.about-profile {
-  width: 100%;
+// Profile page: photo left, lead and bio right
+.about-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 2rem calc(100% / 12);
+  align-items: start;
+}
 
-  & h3 {
-    margin: 0 0 0.75rem;
-    font-size: 0.8rem;
-    font-weight: 400;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--gray);
-  }
+.about-photo {
+  margin: 0;
 
-  & .about-section + .about-section {
-    margin-top: 1.25rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--lightgray);
-  }
-
-  & .about-photo {
+  & img {
     display: block;
     width: 100%;
-    aspect-ratio: 1;
+    aspect-ratio: 4 / 5;
     object-fit: cover;
-    margin: 0 0 0.75rem;
-    border-radius: 2px;
-    // base.scss gives every img content-visibility: auto; inside the sticky left column
-    // the browser can skip painting it until a hover forces a repaint
-    content-visibility: visible;
-  }
-
-  & .about-name {
     margin: 0;
-    font-size: 1.05rem;
-    color: var(--darkgray);
+    border-radius: 0;
+    background: var(--highlight);
   }
+}
 
-  & .about-reading {
-    margin: 0.1rem 0 0;
-    font-size: 0.75rem;
-    color: var(--gray);
-  }
+.about-text .lead {
+  margin: 0 0 1.5rem;
+  font-size: clamp(24px, 2.8vw, 34px);
+}
 
-  & .about-bio {
-    margin: 0.75rem 0 0;
-    font-size: 0.85rem;
-    line-height: 1.6;
-    color: var(--darkgray);
-    white-space: pre-line;
-  }
+.about-bio {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 2;
+}
 
-  & .about-roles {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    font-size: 0.85rem;
-    color: var(--darkgray);
-
-    & li {
-      margin: 0.2rem 0;
-    }
-  }
-
-  // mobile: headings hidden like the Blog sidebar; small photo next to the name,
-  // roles as a row of chips
-  @media all and ($mobile) {
-    & h3 {
-      display: none;
-    }
-
-    & .about-card {
-      display: grid;
-      grid-template-columns: 72px minmax(0, 1fr);
-      column-gap: 1rem;
-      align-items: center;
-
-      & .about-photo {
-        grid-row: 1 / span 2;
-        margin: 0;
-      }
-
-      & > :not(.about-photo) {
-        grid-column: 2;
-      }
-
-      & .about-bio {
-        grid-column: 1 / -1;
-      }
-    }
-
-    & .about-section + .about-section {
-      margin-top: 1rem;
-      padding-top: 0;
-      border-top: 0;
-    }
-
-    & .about-roles {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-
-      & li {
-        margin: 0;
-        padding: 0.25rem 0.7rem;
-        border: 1px solid var(--lightgray);
-        border-radius: 4px;
-      }
-    }
+@media all and ($mobile) {
+  .about-cols {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

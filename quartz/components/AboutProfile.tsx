@@ -1,52 +1,73 @@
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
 import { classNames } from "../util/lang"
-import { joinSegments, pathToRoot } from "../util/path"
+import { FullSlug, joinSegments, pathToRoot, resolveRelative } from "../util/path"
+import { EVENTS_SLUG, findPage, readEvents } from "./siteData"
+import { DataTable, SectionHead } from "./portalParts"
 import style from "./styles/aboutProfile.scss"
 
-// About page left column, built like the Blog sidebar: small section headings divided by
-// thin rules. Photo / name / reading / bio / roles come from the home page's frontmatter
-// (index.md) so both pages stay in sync
-export default (() => {
+interface Options {
+  lead: string
+  designation: string
+  base: string
+  genre: string
+  organizer: { label: string; slug: string }
+}
+
+// Profile page, above the Markdown body: photo, lead and bio, then the DATA_ table.
+// Photo / name / bio come from the home page's frontmatter (index.md) so both pages
+// stay in sync; ACTIVE SINCE is the year of the first entry in events.md
+export default ((opts: Options) => {
   const AboutProfile: QuartzComponent = ({
     fileData,
     allFiles,
     cfg,
     displayClass,
   }: QuartzComponentProps) => {
+    const current = fileData.slug!
     const home = allFiles.find((f) => f.slug === "index")
     const fm = (home?.frontmatter ?? {}) as Record<string, unknown>
     const name = (fm.name as string | undefined) ?? cfg.pageTitle
-    const reading = fm.reading as string | undefined
     const bio = (fm.bio as string | undefined)?.trim()
-    const badges = Array.isArray(fm.badges) ? (fm.badges as string[]) : []
     const avatar = joinSegments(
-      pathToRoot(fileData.slug!),
+      pathToRoot(current),
       (fm.avatar as string | undefined) ?? "static/icon.png",
     )
+    const years = readEvents(findPage(allFiles, EVENTS_SLUG))
+      .map((e) => e.date.slice(0, 4))
+      .sort()
 
     return (
-      <aside class={classNames(displayClass, "about-profile")}>
-        <section class="about-section about-card">
-          <h3>Profile</h3>
-          <img class="about-photo" src={avatar} alt={name} />
-          <p class="about-name">{name}</p>
-          {reading && <p class="about-reading">{reading}</p>}
-          {bio && <p class="about-bio">{bio}</p>}
+      <div class={classNames(displayClass, "about-profile")} lang="ja">
+        <div class="about-cols">
+          <figure class="about-photo">
+            <img src={avatar} alt={name} />
+          </figure>
+          <div class="about-text">
+            <p class="lead">{opts.lead}</p>
+            {bio && <p class="about-bio">{bio}</p>}
+          </div>
+        </div>
+        <section class="portal-section">
+          <SectionHead left="DATA_" />
+          <DataTable
+            rows={[
+              ["DESIGNATION_", opts.designation],
+              ["BASE_", opts.base],
+              ["GENRE_", opts.genre],
+              ...(years.length > 0 ? ([["ACTIVE SINCE_", years[0]]] as [string, string][]) : []),
+              [
+                "ORGANIZER OF_",
+                <a href={resolveRelative(current, opts.organizer.slug as FullSlug)}>
+                  {opts.organizer.label}
+                </a>,
+              ],
+            ]}
+          />
         </section>
-        {badges.length > 0 && (
-          <section class="about-section">
-            <h3>Roles</h3>
-            <ul class="about-roles">
-              {badges.map((b) => (
-                <li>{b}</li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </aside>
+      </div>
     )
   }
 
   AboutProfile.css = style
   return AboutProfile
-}) satisfies QuartzComponentConstructor
+}) satisfies QuartzComponentConstructor<Options>

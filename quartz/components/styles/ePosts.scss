@@ -1,0 +1,146 @@
+@use "../../styles/variables.scss" as *;
+
+// Blog page, tag pages, RECENT under a post (E plan 6.2)
+
+.e-blog-page-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 20px 14px 12px;
+
+  & .e-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+  }
+}
+
+.e-blog-page-text p {
+  margin: 0;
+}
+
+.e-blog-page-legend {
+  font-size: 13px;
+  color: var(--e-sub);
+}
+
+.e-prows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--e-line);
+
+  & > li {
+    margin: 0;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+}
+
+.e-recent .e-prows {
+  border-top: 0;
+}
+
+.e-prow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  align-items: center;
+  min-height: 72px;
+  border-bottom: 1px solid var(--e-line);
+  color: var(--e-ink);
+  font-weight: 400;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--e-ink);
+
+    & .e-prow-title {
+      color: var(--key);
+    }
+  }
+
+  & > .e-c {
+    padding-block: 12px;
+  }
+
+  &[aria-current="page"] .e-prow-title {
+    font-weight: 700;
+  }
+}
+
+.e-prows-compact .e-prow {
+  min-height: 60px;
+
+  & > .e-c {
+    padding-block: 10px;
+  }
+
+  & .e-prow-title {
+    font-size: 15px;
+  }
+}
+
+.e-prow-date {
+  font-family: var(--monoFont);
+  font-size: 13px;
+  color: var(--e-sub);
+}
+
+.e-prow-title {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.6;
+  transition: color 0.15s;
+}
+
+.e-prow-tags {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--e-sub);
+}
+
+// tag pages: TagPosts replaces Quartz's own list
+body[data-slug^="tags/"]:not([data-slug="tags/index"]) .center > .popover-hint {
+  display: none;
+}
+
+.e-tag-posts {
+  margin-top: 20px;
+}
+
+// phones (6.3): the date small above the title, ▶ at the right
+@media all and ($mobile) {
+  .e-blog-page-bar {
+    flex-direction: column;
+    align-items: flex-start;
+
+    & .e-filters {
+      margin-left: 0;
+    }
+  }
+
+  .e-prow {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    & > .e-prow-date {
+      grid-column: 1;
+      padding-bottom: 0 !important;
+      font-size: 12px;
+    }
+
+    & > .e-prow-title {
+      grid-column: 1;
+      padding-top: 2px !important;
+    }
+
+    & > .e-tri {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+  }
+}

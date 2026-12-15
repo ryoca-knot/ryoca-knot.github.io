@@ -55,6 +55,15 @@ export default (() => {
             )}
           </>
         )}
+        {/* display faces (Archivo with its width axis, Instrument Serif Italic) are local
+            files declared with @font-face in custom.scss */}
+        <link
+          rel="preload"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+          href={joinSegments(baseDir, "static/fonts/archivo-variable-latin.woff2")}
+        />
         <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossOrigin="anonymous" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
