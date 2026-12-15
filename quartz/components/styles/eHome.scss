@@ -216,19 +216,6 @@ body[data-slug="index"] {
   }
 }
 
-// ---- link cards (Trifourlium links, also on the Trifourlium page) ---------------------
-.e-card-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.e-card-label {
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--e-sub);
-}
-
 // ---- Blog (5.5) ---------------------------------------------------------------------
 .e-arrows {
   display: flex;

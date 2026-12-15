@@ -1,58 +1,87 @@
 @use "../../styles/variables.scss" as *;
 
-// Page heading: mono label, big wide title, italic subtitle
-.page-head {
-  padding: 3.5rem 0 2.5rem;
-}
-
-.page-head-label {
-  display: flex;
-  gap: 1.5rem;
-  margin: 0 0 1rem;
-  font-size: 12px;
-  color: var(--gray);
-}
-
-.page-head-title {
-  margin: 0;
-  font-size: clamp(56px, 9vw, 112px);
-  overflow-wrap: anywhere;
-}
-
-.page-head-sub {
-  margin: 0.15em 0 0 18%;
-  font-size: clamp(32px, 4.6vw, 64px);
-  line-height: 1;
-}
-
-// Blog post: back link, meta line and a Japanese bold title (no Archivo Wide)
-.post-head {
-  padding-bottom: 2rem;
-}
-
-.post-back {
-  display: inline-block;
-  margin-bottom: 2rem;
-  font-size: 12px;
-  color: var(--dark);
+// Head of the subpages (E plan 6.1)
+.e-home-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 12px;
+  font-family: var(--wideFont);
   font-weight: 400;
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--e-ink);
+  text-decoration: none;
+  transition: color 0.15s;
 
   &:hover {
     color: var(--key);
   }
 }
 
-.post-meta {
+// the big page name: one line in 1000px even for TRIFOURLIUM
+.e-ptitle {
+  margin: 8px 0 0;
+  font-family: var(--wideFont);
+  font-weight: 400;
+  font-size: clamp(56px, 13vw, 148px);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  color: var(--key);
+  overflow-wrap: anywhere;
+}
+
+// blog posts: the Japanese title
+.e-ptitle-ja {
+  margin-top: 16px;
+  font-family: var(--bodyFont);
+  font-weight: 700;
+  font-size: clamp(28px, 4.4vw, 48px);
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--e-ink);
+}
+
+.e-head-back {
+  margin: 16px 0 0;
+
+  & .e-pill {
+    border-color: var(--e-ink);
+  }
+}
+
+// the line under the name: Japanese name / date and reading time
+.e-head-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-  margin: 0 0 1rem;
-  font-size: 12px;
-  color: var(--gray);
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 6px 24px;
+  padding: 28px 0 14px;
+  border-bottom: 3px solid var(--e-ink);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.e-head-date {
+  font-family: var(--monoFont);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.e-head-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
 
   & a {
-    color: var(--gray);
-    font-weight: 400;
+    color: var(--e-ink);
+    font-weight: 500;
+    text-decoration: none;
 
     &:hover {
       color: var(--key);
@@ -60,22 +89,9 @@
   }
 }
 
-.post-title {
-  max-width: 900px;
-  margin: 0;
-  font-family: var(--bodyFont);
-  font-weight: 700;
-  font-size: clamp(30px, 4.4vw, 52px);
-  line-height: 1.35;
-  color: var(--dark);
-}
-
 @media all and ($mobile) {
-  .page-head {
-    padding: 2rem 0 1.5rem;
-  }
-
-  .page-head-sub {
-    margin-left: 10%;
+  .e-head-meta {
+    padding-top: 18px;
+    font-size: 14px;
   }
 }

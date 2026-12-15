@@ -150,7 +150,7 @@ export function toBlocks(fp: FilePath, body: Element[], lead?: string): Block[] 
     prose().nodes.push({
       type: "element",
       tagName: "p",
-      properties: { className: ["d-prose-lead"] },
+      properties: { className: ["d-prose-lead", "e-prose-lead"] },
       children: [{ type: "text", value: lead }],
     })
   }
@@ -201,7 +201,15 @@ export function toBlocks(fp: FilePath, body: Element[], lead?: string): Block[] 
         const { key, value } = p!
         const dot = STATUS[key]
         block.rows.push({
-          key: dot ? <span class={`d-status d-status-${dot}`} role="img" aria-label={key} /> : key,
+          key: dot ? (
+            <span
+              class={`d-status d-status-${dot} e-status e-status-${dot}`}
+              role="img"
+              aria-label={key}
+            />
+          ) : (
+            key
+          ),
           value: render(fp, value),
         })
       }
@@ -330,24 +338,29 @@ export function readLinkCards(data: QuartzPluginData | undefined, section: strin
       label = toString(node).trim()
       continue
     }
-    if (!isCard(node)) continue
-    const a = find(node, (e) => e.tagName === "a")
-    const part = (cls: string) => {
-      const el = find(node, (e) => String(e.properties?.className ?? "").includes(cls))
-      return el ? toString(el).trim() : undefined
-    }
-    if (a?.properties?.href) {
-      out.push({
-        label,
-        url: String(a.properties.href),
-        title: part("auto-card-link-title") ?? String(a.properties.href),
-        description: part("auto-card-link-description"),
-        host: part("auto-card-link-host"),
-      })
-    }
+    const card = cardInfo(node)
+    if (!card) continue
+    out.push({ label, ...card })
     label = undefined
   }
   return out
+}
+
+// url / title / description / host of one link card (a ```cardlink block), if it is one
+export function cardInfo(node: Element): Omit<LinkCard, "label"> | undefined {
+  if (!isCard(node)) return undefined
+  const a = find(node, (e) => e.tagName === "a")
+  const part = (cls: string) => {
+    const el = find(node, (e) => String(e.properties?.className ?? "").includes(cls))
+    return el ? toString(el).trim() : undefined
+  }
+  if (!a?.properties?.href) return undefined
+  return {
+    url: String(a.properties.href),
+    title: part("auto-card-link-title") ?? String(a.properties.href),
+    description: part("auto-card-link-description"),
+    host: part("auto-card-link-host"),
+  }
 }
 
 function find(node: Element, test: (e: Element) => boolean): Element | undefined {

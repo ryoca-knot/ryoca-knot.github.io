@@ -339,6 +339,19 @@ body {
   overflow-wrap: anywhere;
 }
 
+// ---- link cards (Trifourlium links, also on the Trifourlium page) ---------------------
+.e-card-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.e-card-label {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--e-sub);
+}
+
 // rounded buttons (blog categories, years of the gigs page)
 .e-pill {
   display: inline-flex;
@@ -487,7 +500,7 @@ body {
 
 // ---- article body (blog posts) -------------------------------------------------
 .center > article {
-  max-width: 680px;
+  max-width: 830px;
   margin: 0;
   padding: 28px 14px 0;
   font-size: 16px;
@@ -560,7 +573,7 @@ body {
 // change log under the article (frontmatter "changelog")
 .changelog-wrapper {
   box-sizing: border-box;
-  max-width: 680px;
+  max-width: 830px;
   margin: 28px 0 0 !important;
   border-radius: 0 !important;
 }

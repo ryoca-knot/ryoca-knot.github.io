@@ -1,31 +1,31 @@
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
 import { classNames } from "../util/lang"
-import { FullSlug, resolveRelative } from "../util/path"
+import { FullSlug, pathToRoot, resolveRelative } from "../util/path"
 import readingTime from "reading-time"
-import { getDate } from "./Date"
-import { formatDot, isPost } from "./siteData"
+import { formatDate, getDate } from "./Date"
+import { isPost } from "./siteData"
 import style from "./styles/pageHead.scss"
 
 interface PageHeadDef {
   // slugs (or slug prefixes) this heading is used for
   match: string[]
-  // small mono label, e.g. "PROFILE_"
-  label: string
-  // big Archivo Wide title; "@name" = the name in index.md, omitted = the page title
+  // the big page name (shown in capitals); omitted = the page title
   title?: string
-  // italic line under the title
-  sub?: string
+  // the Japanese name of the page, at the left of the line under the title
+  label: string
 }
 
 interface Options {
   pages: PageHeadDef[]
-  // blog posts: "← BLOG_" goes back here
+  // blog posts: "← Blog" goes back here
   blogSlug: string
+  blogBack: string
   tagLabels?: Record<string, string>
 }
 
-// Page heading for every page but home: mono label, big wide title, italic subtitle.
-// Blog posts get the article heading instead (back link, meta line, Japanese title).
+// Head of every page but the top (E plan 6.1): a small "RyoCa" back to the top, the big page
+// name in the page's color, and a line with the page's Japanese name and its date.
+// Blog posts get the Japanese title instead, with "← Blog" and their tags.
 export default ((opts: Options) => {
   const PageHead: QuartzComponent = ({
     fileData,
@@ -35,44 +35,65 @@ export default ((opts: Options) => {
   }: QuartzComponentProps) => {
     const slug = fileData.slug!
     const pageTitle = fileData.frontmatter?.title ?? ""
-    const tagLabel = (t: string) => opts.tagLabels?.[t] ?? t.toUpperCase()
+    const tagLabel = (t: string) => opts.tagLabels?.[t] ?? t
+    const homeName = (allFiles.find((f) => f.slug === "index")?.frontmatter?.name ??
+      cfg.pageTitle) as string
+    const date = getDate(cfg, fileData)
+    const minutes = fileData.text ? Math.max(1, Math.ceil(readingTime(fileData.text).minutes)) : 0
+    const dateLine = [date && formatDate(date, "en-US"), minutes > 0 && `${minutes} min read`]
+      .filter(Boolean)
+      .join(" · ")
+
+    const home = (
+      <a class="e-home-link" href={pathToRoot(slug)} aria-label={`${homeName} トップへ`}>
+        {homeName}
+      </a>
+    )
 
     if (isPost(fileData)) {
-      const date = getDate(cfg, fileData)
-      const minutes = fileData.text ? Math.max(1, Math.ceil(readingTime(fileData.text).minutes)) : 0
+      const tags = fileData.frontmatter?.tags ?? []
       return (
-        <div class={classNames(displayClass, "page-head", "post-head")} lang="ja">
-          <a class="post-back mono" href={resolveRelative(slug, opts.blogSlug as FullSlug)}>
-            ← BLOG_
-          </a>
-          <p class="post-meta mono">
-            {date && <time datetime={date.toISOString()}>{formatDot(date)}</time>}
-            {minutes > 0 && <span>{minutes} MIN READ</span>}
-            {(fileData.frontmatter?.tags ?? []).map((t) => (
-              <a href={resolveRelative(slug, `tags/${t}` as FullSlug)}>#{tagLabel(t)}</a>
-            ))}
+        <div class={classNames(displayClass, "e-head", "e-head-post")}>
+          {home}
+          <p class="e-head-back">
+            <a class="e-pill" href={resolveRelative(slug, opts.blogSlug as FullSlug)}>
+              {opts.blogBack}
+            </a>
           </p>
-          <h1 class="post-title">{pageTitle}</h1>
+          <h1 class="e-ptitle e-ptitle-ja">{pageTitle}</h1>
+          <div class="e-head-meta">
+            <span class="e-head-tags">
+              {tags.map((t) => (
+                <a href={resolveRelative(slug, `tags/${t}` as FullSlug)}>#{tagLabel(t)}</a>
+              ))}
+            </span>
+            {dateLine && <span class="e-head-date">{dateLine}</span>}
+          </div>
         </div>
       )
     }
 
     const def = opts.pages.find((p) => p.match.some((m) => slug === m || slug.startsWith(m + "/")))
-    const homeName = (allFiles.find((f) => f.slug === "index")?.frontmatter?.name ??
-      cfg.pageTitle) as string
-    const title = def?.title === "@name" ? homeName : (def?.title ?? pageTitle.toUpperCase())
-    const label = def?.label ?? pageTitle.toUpperCase().replace(/\s+/g, "_") + "_"
-    // tag pages: the tag after the label
+    // tag pages: the tag under the name, the count of its posts on the right
     const tag = slug.startsWith("tags/") ? slug.slice("tags/".length) : undefined
+    const posts = allFiles.filter(isPost)
+    const right =
+      slug === opts.blogSlug
+        ? `${posts.length} 件の記事`
+        : tag
+          ? `${posts.filter((p) => (p.frontmatter?.tags ?? []).includes(tag)).length} 件の記事`
+          : dateLine
+    const title = def?.title ?? pageTitle
+    const label = tag ? `#${tagLabel(tag)}` : (def?.label ?? pageTitle)
 
     return (
-      <div class={classNames(displayClass, "page-head")} lang="ja">
-        <p class="page-head-label mono">
-          {label}
-          {tag && <span>TAG_{tagLabel(tag)}</span>}
-        </p>
-        <h1 class="display page-head-title">{title}</h1>
-        {def?.sub && <p class="italic page-head-sub">{def.sub}</p>}
+      <div class={classNames(displayClass, "e-head")}>
+        {home}
+        <h1 class="e-ptitle">{title}</h1>
+        <div class="e-head-meta">
+          <span>{label}</span>
+          {right && <span class="e-head-date">{right}</span>}
+        </div>
       </div>
     )
   }

@@ -1,90 +1,147 @@
 @use "../../styles/variables.scss" as *;
 
-// Gigs page: upcoming table, then one block per year with the year on the left
-.event-timeline .next-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 0.25rem;
-  border-radius: 50%;
-  background: var(--key);
-  vertical-align: 0.05em;
+// Gigs page (E plan 6.2): the Markdown body is the opening (genres and a greeting)
+body[data-slug="events"] .center > article {
+  max-width: 760px;
+  padding: 20px 14px;
+  font-size: 15px;
+  line-height: 2;
+
+  & p {
+    margin: 0;
+  }
 }
 
-.gig-year {
-  display: grid;
-  grid-template-columns: calc(100% / 12 * 3) minmax(0, 1fr);
-  gap: 1rem;
-  padding-top: 2.25rem;
+.e-events-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 0 14px 8px;
 }
 
-.gig-year-label {
+.e-big-n {
+  font-family: var(--wideFont);
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--key);
+}
+
+.e-events-years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.e-gigs-empty {
   margin: 0;
-  font-size: 56px;
+  padding: 16px 14px;
+  border-bottom: 1px solid var(--e-line);
+  color: var(--e-sub);
 }
 
-.gig-table td:first-child {
-  width: 8rem;
-  white-space: nowrap;
+.e-year {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 28px 14px 10px;
+  border-bottom: 1px solid var(--e-line);
+  font-size: 13px;
 }
 
-.gig-table td:last-child {
-  width: 12rem;
+.e-year-n {
+  font-family: var(--wideFont);
+  font-weight: 400;
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 1;
+  color: var(--key);
 }
 
-.gig-note {
+.e-gigs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.e-gig > .e-c {
+  padding-block: 11px;
+}
+
+.e-gig-date {
+  font-family: var(--monoFont);
+  font-size: 13px;
+  color: var(--e-sub);
+}
+
+.e-gig-title {
+  font-weight: 500;
+
+  & a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: color-mix(in srgb, var(--key) 70%, transparent);
+    text-underline-offset: 4.5px;
+
+    &:hover {
+      color: inherit;
+      text-decoration-color: var(--key);
+    }
+  }
+}
+
+.e-gig-note {
   display: block;
   font-size: 13px;
-  color: var(--gray);
+  font-weight: 400;
+  color: var(--e-sub);
 }
 
-.gig-empty {
-  margin: 1.25rem 0 0;
+.e-gig-where {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
+.e-gig-venue {
+  font-size: 14px;
+  color: var(--e-sub);
+}
+
+.e-gig-role {
+  font-size: 13px;
+  color: var(--e-sub);
+}
+
+// "Organizer": a label in the page's color
+.e-chip {
+  display: inline-block;
+  padding: 2px 10px;
+  background: var(--key);
+  color: var(--e-on-key);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+// phones (6.3): date, event, venue and role stacked
 @media all and ($mobile) {
-  .gig-year {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  .e-gig {
+    padding: 10px 14px;
 
-  .gig-year-label {
-    font-size: 40px;
-  }
-
-  // phone: date on the left, event with the venue under it
-  .gig-table {
-    & thead {
-      display: none;
-    }
-
-    & tr {
-      display: grid;
-      grid-template-columns: 6.5rem minmax(0, 1fr);
-      grid-template-areas:
-        "date title"
-        "date venue";
-      padding: 0.7rem 0;
-      border-bottom: 1px solid var(--lightgray);
-    }
-
-    & td {
-      width: auto !important;
+    & > .e-c {
+      padding: 0;
       border: 0 !important;
-      padding: 0 !important;
     }
 
-    & td:nth-child(1) {
-      grid-area: date;
-    }
-
-    & td:nth-child(2) {
-      grid-area: title;
-    }
-
-    & td:nth-child(3) {
-      grid-area: venue;
+    & > .e-gig-date {
       font-size: 12px;
-      color: var(--gray);
     }
+  }
+
+  .e-events-years {
+    margin-left: 0;
   }
 }

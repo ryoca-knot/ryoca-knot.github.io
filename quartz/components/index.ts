@@ -40,6 +40,8 @@ import EventOverview from "./EventOverview"
 import RightRail from "./RightRail"
 import OnePageHome from "./OnePageHome"
 import EHome from "./EHome"
+import EPage from "./EPage"
+import RecentPosts, { TagPosts } from "./EPosts"
 
 export {
   ArticleTitle,
@@ -84,4 +86,7 @@ export {
   RightRail,
   OnePageHome,
   EHome,
+  EPage,
+  RecentPosts,
+  TagPosts,
 }

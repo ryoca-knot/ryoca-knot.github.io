@@ -1,27 +1,23 @@
 import { PageLayout, SharedLayout } from "./quartz/cfg"
 import * as Component from "./quartz/components"
 import ChangeLog from "./quartz/components/ChangeLog"
+import { isPost } from "./quartz/components/siteData"
 
 const isSlug = (slug: string) => (page: { fileData: { slug?: string } }) =>
   page.fileData.slug === slug
 
 // folders that hold blog posts; with tag pages and tagged posts they make up "Blog"
 const blogFolders = ["Diary", "NowListening"]
-
-// ---- portal content -------------------------------------------------------------
-const organizer = { label: "Trifourlium", slug: "trifourlium" }
-// contact: the Links section of the top page (the Links page was removed, D plan 2.3)
-const contact = { label: "お問い合わせ・ブッキング", slug: "index", hash: "links" }
-const base = "Niigata, JP"
-const tagLabels = { music: "NOWLISTENING" }
+const tagLabels = { music: "NowListening" }
 
 // components shared across all pages
 export const sharedPageComponents: SharedLayout = {
   head: Component.Head(),
-  // no header bar (D plan): search, light/dark and the table of contents live in a rail
-  // fixed to the right edge. SiteNav.tsx is kept but no longer used.
+  // no header bar (E plan 4): search, light/dark and ↑ are buttons fixed to the right edge
+  // (with a home button on subpages). SiteNav.tsx is kept but no longer used.
   header: [
     Component.RightRail({
+      // the item (color) of each subpage, as in SiteNav's slug / match
       pages: [
         { key: "about", match: ["about"] },
         { key: "trif", match: ["trifourlium"] },
@@ -33,41 +29,34 @@ export const sharedPageComponents: SharedLayout = {
   // PageLayout has no afterBody, so page-specific widgets live here behind ConditionalRender
   afterBody: [
     Component.ConditionalRender({
-      component: Component.EventTimeline(),
+      component: Component.EventTimeline({
+        counts: { past: ["出演", "回"], upcoming: ["今後の予定", "件"] },
+        upcoming: { en: "Upcoming", ja: "今後の予定", empty: "いまのところ予定はありません。" },
+        past: { en: "Past", ja: "過去の出演" },
+        highlightRole: "Organizer",
+        defaultVenue: "VRChat",
+      }),
       condition: isSlug("events"),
     }),
-    Component.ConditionalRender({
-      component: Component.ContactBlock({
-        text: "出演のご依頼・お問い合わせは、X の DM か Discord、メールでお気軽にどうぞ。",
-        contact,
-        gigs: { label: "出演履歴を見る", slug: "events" },
-      }),
-      condition: isSlug("about"),
-    }),
     ChangeLog(),
+    Component.ConditionalRender({
+      component: Component.RecentPosts({ en: "Recent", ja: "最近の更新", limit: 5 }),
+      condition: ({ fileData }) => isPost(fileData),
+    }),
   ],
   footer: Component.Footer({ name: "RyoCa", note: "Built with Quartz" }),
 }
 
-// page headings: mono label / big title / italic line
+// subpage heads (E plan 6.1): the big name (a design word) and the page's Japanese name
 const pageHead = Component.PageHead({
   blogSlug: "blog",
+  blogBack: "← Blog",
   tagLabels,
   pages: [
-    { match: ["about"], label: "ABOUT_", title: "@name", sub: "about" },
-    {
-      match: ["trifourlium"],
-      label: "TRIFOURLIUM_ORGANIZED BY RYOCA",
-      title: "Trifourlium",
-      sub: "a botanical garden of sound",
-    },
-    { match: ["events"], label: "EVENTS_", title: "EVENTS", sub: "出演履歴" },
-    {
-      match: ["blog", "tags", ...blogFolders],
-      label: "BLOG_",
-      title: "BLOG",
-      sub: "notes & diary",
-    },
+    { match: ["about"], title: "About", label: "About me" },
+    { match: ["trifourlium"], title: "Trifourlium", label: "主催イベント" },
+    { match: ["events"], title: "Activity", label: "出演履歴" },
+    { match: ["blog", "tags", ...blogFolders], title: "Blog", label: "ブログ" },
   ],
 })
 
@@ -101,7 +90,7 @@ const eHome = Component.EHome({
     slug: "blog",
     intro: "新しい記事から順に並んでいます。",
     more: "記事一覧を見る",
-    labels: { music: "NowListening" },
+    labels: tagLabels,
   },
   links: {
     title: "Links & Contact",
@@ -120,34 +109,25 @@ const eHome = Component.EHome({
 // components for pages that display a single page (e.g. a single note)
 export const defaultContentPageLayout: PageLayout = {
   beforeBody: [
-    // home: the one-page top replaces the page (onePageHome.scss hides the Markdown body)
+    // home: the top replaces the page (eHome.scss hides the Markdown body)
     Component.ConditionalRender({ component: eHome, condition: isSlug("index") }),
     Component.ConditionalRender({
       component: pageHead,
       condition: (page) => page.fileData.slug !== "index",
     }),
+    // About / Trifourlium: the Markdown body laid out in the E grid (ePage.scss hides the
+    // plain copy). The English words of the headings are decoration (6.1)
     Component.ConditionalRender({
-      component: Component.AboutProfile({
-        lead: "VRChatを中心に、関東圏のクラブでもDJをしています。",
-        designation: "DJ / Organizer",
-        base: `${base}（千葉出身）`,
-        genre: "House, UK Garage, Techno, Hardgroove, J-Pop",
-        organizer,
+      component: Component.EPage({
+        en: { プロフィール: "Profile", VRChat: "VRChat" },
+        profile: { roles: "ROLES" },
       }),
       condition: isSlug("about"),
     }),
     Component.ConditionalRender({
-      component: Component.EventOverview({
-        match: "Trifourlium",
-        venue: "VRChat — TEIEN",
-        concept: {
-          lead: "植物園のワールドで、明るさと透明感のある音楽を。",
-          text: "植物園をモチーフにしたワールド「TEIEN」で開いている音楽イベントです。Electronica、Ambient、Progressive House、Trance など、明るさ・透明感のある音楽が流れることが多く、来場者特典のアイテム配布や Twitch での同時配信もしています。",
-        },
-        booking: {
-          label: "予約・詳細",
-          url: "https://vrchat.com/home/group/grp_d410866e-fcf1-42a1-821e-970f78837139",
-        },
+      component: Component.EPage({
+        en: { イベント概要: "Overview", 各種リンク: "Links", 主要メンバー: "Members" },
+        linksSection: "各種リンク",
       }),
       condition: isSlug("trifourlium"),
     }),
@@ -160,7 +140,11 @@ export const defaultContentPageLayout: PageLayout = {
 export const defaultListPageLayout: PageLayout = {
   beforeBody: [
     pageHead,
-    Component.BlogNav({ title: "Category", labels: { music: "NowListening" } }),
+    Component.ConditionalRender({
+      component: Component.TagPosts(),
+      condition: ({ fileData }) =>
+        (fileData.slug ?? "").startsWith("tags/") && fileData.slug !== "tags/index",
+    }),
   ],
   left: [],
   right: [],
