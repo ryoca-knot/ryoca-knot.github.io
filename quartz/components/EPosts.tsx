@@ -15,11 +15,13 @@ export function PostRows(props: {
   current: FullSlug
   posts: QuartzPluginData[]
   compact?: boolean
+  // a small label beside the date of the first row (e.g. "Latest" on the top page)
+  firstLabel?: string
 }) {
   const { cfg, current, posts } = props
   return (
     <ul class={classNames(undefined, "e-prows", props.compact ? "e-prows-compact" : "")}>
-      {posts.map((p) => {
+      {posts.map((p, i) => {
         const date = getDate(cfg, p)
         const tags = p.frontmatter?.tags ?? []
         const here = p.slug === current
@@ -31,6 +33,9 @@ export function PostRows(props: {
               aria-current={here ? "page" : undefined}
             >
               <span class="e-c e-prow-date">
+                {i === 0 && props.firstLabel && (
+                  <span class="e-prow-label">{props.firstLabel}</span>
+                )}
                 {date && <time datetime={date.toISOString()}>{formatDate(date, "en-US")}</time>}
               </span>
               <span class="e-c e-prow-title">

@@ -1,7 +1,6 @@
 // Top page (E plan 2.1, 5.5)
 // - #about / #trifourlium / #blog / #links in the URL open that row and scroll to it,
 //   also on hashchange and for in-page links to a row
-// - Blog: ← → move the card row by one card (also the arrow keys on the row)
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
@@ -42,56 +41,4 @@ document.addEventListener("nav", () => {
   }
   document.addEventListener("click", onClick)
   window.addCleanup(() => document.removeEventListener("click", onClick))
-
-  // ---- Blog: the card row ----
-  const blog = home.querySelector<HTMLElement>(".e-blog")
-  const track = blog?.querySelector<HTMLElement>(".e-track")
-  if (!blog || !track) return
-
-  const step = () => {
-    const card = [...track.querySelectorAll<HTMLElement>(".e-post")].find((c) => !c.hidden)
-    return card?.getBoundingClientRect().width || track.clientWidth / 3
-  }
-  const move = (dir: number) =>
-    track.scrollBy({ left: dir * step(), behavior: reduced() ? "auto" : "smooth" })
-
-  const arrows = [...blog.querySelectorAll<HTMLButtonElement>(".e-arrow")]
-  const update = () => {
-    const max = track.scrollWidth - track.clientWidth - 2
-    for (const a of arrows) {
-      a.disabled = a.dataset.dir === "-1" ? track.scrollLeft <= 2 : track.scrollLeft >= max
-    }
-  }
-  const onArrow = (e: Event) => move(Number((e.currentTarget as HTMLElement).dataset.dir))
-  for (const a of arrows) {
-    a.addEventListener("click", onArrow)
-    window.addCleanup(() => a.removeEventListener("click", onArrow))
-  }
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-      e.preventDefault()
-      move(e.key === "ArrowRight" ? 1 : -1)
-    }
-  }
-  track.addEventListener("keydown", onKey)
-  window.addCleanup(() => track.removeEventListener("keydown", onKey))
-  track.addEventListener("scroll", update, { passive: true })
-  window.addCleanup(() => track.removeEventListener("scroll", update))
-  window.addEventListener("resize", update)
-  window.addCleanup(() => window.removeEventListener("resize", update))
-
-  // a category picked: back to the first card
-  const onFilter = () => {
-    track.scrollTo({ left: 0 })
-    update()
-  }
-  blog.addEventListener("e-filter", onFilter)
-  window.addCleanup(() => blog.removeEventListener("e-filter", onFilter))
-
-  // the row has no width while closed
-  const row = blog.closest("details")
-  row?.addEventListener("toggle", update)
-  window.addCleanup(() => row?.removeEventListener("toggle", update))
-
-  update()
 })

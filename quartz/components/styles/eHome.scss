@@ -220,119 +220,15 @@ body[data-slug="index"] {
 }
 
 // ---- Blog (5.5) ---------------------------------------------------------------------
-.e-arrows {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 12px 0 4px;
+// the rows of the Blog page (ePosts.scss); here the date column is only as wide as a date
+.e-blog .e-prow {
+  grid-template-columns: 150px minmax(0, 1fr) auto;
 }
 
-.e-arrow {
-  width: 44px;
-  height: 44px;
-  margin: 0;
-  padding: 0;
-  border: 1px solid var(--e-ink);
-  border-radius: 50%;
-  background: none;
-  color: var(--e-ink);
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.3;
-    cursor: default;
-  }
-}
-
-.e-blog-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  padding: 12px 14px;
-}
-
-.e-blog-intro {
-  font-size: 15px;
-}
-
-.e-blog-legend {
-  font-size: 13px;
-  color: var(--e-sub);
-}
-
-.e-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-left: auto;
-}
-
-// one row of cards that scrolls sideways, three to a screen, stopping card by card
-.e-track {
-  display: flex;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  border-top: 1px solid var(--e-line);
-  border-bottom: 1px solid var(--e-line);
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-.e-post {
-  flex: 0 0 calc(100% / 3);
-  box-sizing: border-box;
-  margin: 0;
-  scroll-snap-align: start;
-  border-right: 1px solid var(--e-line);
-
-  &[hidden] {
-    display: none;
-  }
-
-  & > a {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    box-sizing: border-box;
-    height: 100%;
-    min-height: 190px;
-    padding: 20px 14px;
-    color: var(--e-ink);
-    text-decoration: none;
-
-    &:hover .e-post-title {
-      color: var(--key);
-    }
-  }
-}
-
-.e-post-date {
-  font-family: var(--monoFont);
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--e-sub);
-}
-
-.e-post-title {
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 1.6;
-  transition: color 0.15s;
-}
-
-.e-post-tags {
-  margin-top: auto;
-  font-size: 13px;
-  color: var(--e-sub);
+// the list ends a little inside the triangles of the category rows,
+// so the ▶ of a post and the lines between the posts stop there
+.e-blog .e-prows {
+  margin-right: 120px;
 }
 
 // ---- Links & Contact (5.6) ----------------------------------------------------------
@@ -411,17 +307,13 @@ body[data-slug="index"] {
     margin-top: 16px;
   }
 
-  .e-filters {
-    margin-left: 0;
+  // the rows as on the Blog page: the date above the title
+  .e-blog .e-prow {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .e-blog-bar {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  // one card at 80%, the edge of the next one showing
-  .e-post {
-    flex-basis: 80%;
+  // phones are narrow: only a little inside
+  .e-blog .e-prows {
+    margin-right: 20px;
   }
 }
