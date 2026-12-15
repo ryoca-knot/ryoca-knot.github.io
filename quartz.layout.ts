@@ -66,13 +66,11 @@ const pageHead = Component.PageHead({
 const eHome = Component.EHome({
   about: {
     title: "About",
-    label: "プロフィール",
     slug: "about",
     more: "プロフィールの詳細とVRChatを見る",
   },
   trifourlium: {
     title: "Trifourlium",
-    label: "主催イベント",
     slug: "trifourlium",
     intro: 2,
     linksSection: "各種リンク",
@@ -80,10 +78,9 @@ const eHome = Component.EHome({
     // picture behind the row (the default flyer, for now in place of a TEIEN photo)
     image: "static/trifourlium-live.png",
   },
-  activity: { title: "Activity", label: "過去の出演", image: "static/activity-mogra.jpg" },
+  activity: { title: "Activity", image: "static/activity-mogra.jpg" },
   blog: {
     title: "Blog",
-    latest: "最新：",
     slug: "blog",
     intro: "新しい記事から順に並んでいます。",
     more: "記事一覧を見る",
@@ -91,7 +88,6 @@ const eHome = Component.EHome({
   },
   links: {
     title: "Links & Contact",
-    label: "リンク・コンタクト",
     // index.md frontmatter (moved from links.md, plan 2.3)
     sources: ["index"],
     note: [

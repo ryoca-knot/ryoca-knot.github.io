@@ -22,13 +22,11 @@ type Key = "about" | "trif" | "activity" | "blog" | "links"
 interface Options {
   about: {
     title: string
-    label: string
     slug: string
     more: string
   }
   trifourlium: {
     title: string
-    label: string
     slug: string
     // paragraphs before the first heading of the page
     intro: number
@@ -42,14 +40,11 @@ interface Options {
     title: string
     // picture behind the row, from the site root
     image?: string
-    label: string
   }
   blog: {
     title: string
     // picture behind the row, from the site root
     image?: string
-    // "最新：" + the newest post's title
-    latest: string
     slug: string
     intro: string
     more: string
@@ -60,7 +55,6 @@ interface Options {
     title: string
     // picture behind the row, from the site root
     image?: string
-    label: string
     // pages whose frontmatter may hold `links:` (the first one that has them is used)
     sources: string[]
     note: [string, string]
@@ -103,15 +97,16 @@ export function MoreLink(props: { href: string; children: ComponentChildren }) {
 }
 
 // a headline row that opens in place (5.2)
-// the picture fills the gap between the heading and the label / triangle
+// the picture fills the gap between the heading and the triangle
 // x / y: which part of the picture shows (e.g. "20%"); the middle if left out
-// size: zoom, as a width of the strip (e.g. "160%"); the whole width fits if left out
-function RowPic(props: { bg: string; x?: string; y?: string; size?: string }) {
+// zoom: how much larger than "just covering the strip" (e.g. "1.6"); 1 if left out.
+// The picture always covers the strip first, so it never leaves a gap, even when narrow.
+function RowPic(props: { bg: string; x?: string; y?: string; zoom?: string }) {
   const style = [
     `--row-bg: url("${props.bg}")`,
     props.x && `--row-bg-x: ${props.x}`,
     props.y && `--row-bg-y: ${props.y}`,
-    props.size && `--row-bg-size: ${props.size} auto`,
+    props.zoom && `--row-bg-zoom: ${props.zoom}`,
   ]
     .filter(Boolean)
     .join("; ")
@@ -122,21 +117,19 @@ function Row(props: {
   id: string
   k: Key
   title: string
-  label: ComponentChildren
   // a picture laid behind the row, cropped to a thin strip
-  // bgX / bgY / bgSize: as in RowPic
+  // bgX / bgY / bgZoom: as in RowPic
   bg?: string
   bgX?: string
   bgY?: string
-  bgSize?: string
+  bgZoom?: string
   children: ComponentChildren
 }) {
   return (
     <details class="e-row" id={props.id} data-k={props.k}>
       <summary class={props.bg ? "e-row-bg" : undefined}>
         <span class="e-h">{props.title}</span>
-        {props.bg && <RowPic bg={props.bg} x={props.bgX} y={props.bgY} size={props.bgSize} />}
-        <span class="e-lab">{props.label}</span>
+        {props.bg && <RowPic bg={props.bg} x={props.bgX} y={props.bgY} zoom={props.bgZoom} />}
         <span class="e-tri" aria-hidden="true" />
       </summary>
       <div class="e-panel">{props.children}</div>
@@ -197,14 +190,7 @@ export default ((opts: Options) => {
 
         <nav class="e-list" aria-label="ページの目次">
           {/* About (5.3) */}
-          <Row
-            id="about"
-            k="about"
-            title={opts.about.title}
-            label={opts.about.label}
-            bg={avatar}
-            bgY="55%"
-          >
+          <Row id="about" k="about" title={opts.about.title} bg={avatar} bgY="55%">
             <div class="e-g3 e-bb e-about">
               <div class="e-c e-br e-about-photo">
                 {avatar ? (
@@ -240,11 +226,10 @@ export default ((opts: Options) => {
             id="trifourlium"
             k="trif"
             title={opts.trifourlium.title}
-            label={opts.trifourlium.label}
             bg={pic(opts.trifourlium.image)}
             bgX="20%"
             bgY="15%"
-            bgSize="300%"
+            bgZoom="3"
           >
             {trifPage && <TrifPanel page={trifPage} opts={opts.trifourlium} />}
             <MoreLink href={rel(opts.trifourlium.slug)}>{opts.trifourlium.more}</MoreLink>
@@ -258,20 +243,13 @@ export default ((opts: Options) => {
           >
             <span class="e-h">{opts.activity.title}</span>
             {opts.activity.image && (
-              <RowPic bg={pic(opts.activity.image)!} x="10%" y="40%" size="160%" />
+              <RowPic bg={pic(opts.activity.image)!} x="10%" y="40%" zoom="1.6" />
             )}
-            <span class="e-lab">{opts.activity.label}</span>
             <span class="e-tri e-tri-go" aria-hidden="true" />
           </a>
 
           {/* Blog (5.5) */}
-          <Row
-            id="blog"
-            k="blog"
-            title={opts.blog.title}
-            label={posts[0] ? `${opts.blog.latest}${posts[0].frontmatter?.title ?? ""}` : ""}
-            bg={pic(opts.blog.image)}
-          >
+          <Row id="blog" k="blog" title={opts.blog.title} bg={pic(opts.blog.image)}>
             <BlogPanel
               posts={posts}
               cfg={cfg}
@@ -282,13 +260,7 @@ export default ((opts: Options) => {
           </Row>
 
           {/* Links & Contact (5.6) */}
-          <Row
-            id="links"
-            k="links"
-            title={opts.links.title}
-            label={opts.links.label}
-            bg={pic(opts.links.image)}
-          >
+          <Row id="links" k="links" title={opts.links.title} bg={pic(opts.links.image)}>
             <LinksPanel opts={opts.links} links={links} />
           </Row>
         </nav>
