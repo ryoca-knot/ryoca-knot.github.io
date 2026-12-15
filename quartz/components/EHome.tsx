@@ -3,7 +3,7 @@ import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } fro
 import { FullSlug, joinSegments, pathToRoot, resolveRelative } from "../util/path"
 import { QuartzPluginData } from "../plugins/vfile"
 import { formatDate, getDate } from "./Date"
-import { EVENTS_SLUG, findPage, readEvents, readLinks, SiteLink } from "./siteData"
+import { EVENTS_SLUG, findPage, readLinks, SiteLink } from "./siteData"
 import { recentPosts } from "./portalParts"
 import { Icon } from "./icons"
 import { introParagraphs, readLinkCards, render, splitPage } from "./homeContent"
@@ -35,13 +35,19 @@ interface Options {
     // section of the page holding the link cards ("各種リンク")
     linksSection: string
     more: string
+    // picture behind the row, from the site root (e.g. "static/teien.jpg")
+    image?: string
   }
   activity: {
     title: string
+    // picture behind the row, from the site root
+    image?: string
     label: string
   }
   blog: {
     title: string
+    // picture behind the row, from the site root
+    image?: string
     // "最新：" + the newest post's title
     latest: string
     slug: string
@@ -52,6 +58,8 @@ interface Options {
   }
   links: {
     title: string
+    // picture behind the row, from the site root
+    image?: string
     label: string
     // pages whose frontmatter may hold `links:` (the first one that has them is used)
     sources: string[]
@@ -95,22 +103,39 @@ export function MoreLink(props: { href: string; children: ComponentChildren }) {
 }
 
 // a headline row that opens in place (5.2)
+// the picture fills the gap between the heading and the label / triangle
+// x / y: which part of the picture shows (e.g. "20%"); the middle if left out
+// size: zoom, as a width of the strip (e.g. "160%"); the whole width fits if left out
+function RowPic(props: { bg: string; x?: string; y?: string; size?: string }) {
+  const style = [
+    `--row-bg: url("${props.bg}")`,
+    props.x && `--row-bg-x: ${props.x}`,
+    props.y && `--row-bg-y: ${props.y}`,
+    props.size && `--row-bg-size: ${props.size} auto`,
+  ]
+    .filter(Boolean)
+    .join("; ")
+  return <span class="e-row-pic" aria-hidden="true" style={style} />
+}
+
 function Row(props: {
   id: string
   k: Key
   title: string
   label: ComponentChildren
   // a picture laid behind the row, cropped to a thin strip
+  // bgX / bgY / bgSize: as in RowPic
   bg?: string
+  bgX?: string
+  bgY?: string
+  bgSize?: string
   children: ComponentChildren
 }) {
   return (
     <details class="e-row" id={props.id} data-k={props.k}>
-      <summary
-        class={props.bg ? "e-row-bg" : undefined}
-        style={props.bg ? `--row-bg: url("${props.bg}")` : undefined}
-      >
+      <summary class={props.bg ? "e-row-bg" : undefined}>
         <span class="e-h">{props.title}</span>
+        {props.bg && <RowPic bg={props.bg} x={props.bgX} y={props.bgY} size={props.bgSize} />}
         <span class="e-lab">{props.label}</span>
         <span class="e-tri" aria-hidden="true" />
       </summary>
@@ -140,7 +165,8 @@ export default ((opts: Options) => {
     const avatar = fm.avatar ? joinSegments(pathToRoot(current), fm.avatar as string) : undefined
 
     const trifPage = findPage(allFiles, opts.trifourlium.slug)
-    const events = readEvents(findPage(allFiles, EVENTS_SLUG))
+    // a picture path from the site root -> relative to this page
+    const pic = (src?: string) => (src ? joinSegments(pathToRoot(current), src) : undefined)
     const posts = recentPosts(cfg, allFiles)
     const links = readLinks(
       opts.links.sources.map((s) => findPage(allFiles, s)).find((p) => readLinks(p).length > 0),
@@ -171,7 +197,14 @@ export default ((opts: Options) => {
 
         <nav class="e-list" aria-label="ページの目次">
           {/* About (5.3) */}
-          <Row id="about" k="about" title={opts.about.title} label={opts.about.label} bg={avatar}>
+          <Row
+            id="about"
+            k="about"
+            title={opts.about.title}
+            label={opts.about.label}
+            bg={avatar}
+            bgY="55%"
+          >
             <div class="e-g3 e-bb e-about">
               <div class="e-c e-br e-about-photo">
                 {avatar ? (
@@ -208,19 +241,26 @@ export default ((opts: Options) => {
             k="trif"
             title={opts.trifourlium.title}
             label={opts.trifourlium.label}
+            bg={pic(opts.trifourlium.image)}
+            bgX="20%"
+            bgY="15%"
+            bgSize="300%"
           >
             {trifPage && <TrifPanel page={trifPage} opts={opts.trifourlium} />}
             <MoreLink href={rel(opts.trifourlium.slug)}>{opts.trifourlium.more}</MoreLink>
           </Row>
 
           {/* Activity: goes to the gigs page */}
-          <a class="e-go" href={rel(EVENTS_SLUG)} data-k="activity">
+          <a
+            class={opts.activity.image ? "e-go e-row-bg" : "e-go"}
+            href={rel(EVENTS_SLUG)}
+            data-k="activity"
+          >
             <span class="e-h">{opts.activity.title}</span>
-            <span class="e-lab">
-              {opts.activity.label}
-              <br />
-              {events.length}件
-            </span>
+            {opts.activity.image && (
+              <RowPic bg={pic(opts.activity.image)!} x="10%" y="40%" size="160%" />
+            )}
+            <span class="e-lab">{opts.activity.label}</span>
             <span class="e-tri e-tri-go" aria-hidden="true" />
           </a>
 
@@ -230,6 +270,7 @@ export default ((opts: Options) => {
             k="blog"
             title={opts.blog.title}
             label={posts[0] ? `${opts.blog.latest}${posts[0].frontmatter?.title ?? ""}` : ""}
+            bg={pic(opts.blog.image)}
           >
             <BlogPanel
               posts={posts}
@@ -241,7 +282,13 @@ export default ((opts: Options) => {
           </Row>
 
           {/* Links & Contact (5.6) */}
-          <Row id="links" k="links" title={opts.links.title} label={opts.links.label}>
+          <Row
+            id="links"
+            k="links"
+            title={opts.links.title}
+            label={opts.links.label}
+            bg={pic(opts.links.image)}
+          >
             <LinksPanel opts={opts.links} links={links} />
           </Row>
         </nav>

@@ -126,16 +126,23 @@ body[data-slug="index"] {
   text-align: right;
 }
 
-// About: the profile picture behind the row, cropped to a thin strip, under a veil of the
-// page color so the heading stays readable
-.e-row > summary.e-row-bg {
-  padding-inline: 14px;
-  background:
-    linear-gradient(
-      color-mix(in srgb, var(--e-bg) 58%, transparent),
-      color-mix(in srgb, var(--e-bg) 58%, transparent)
-    ),
-    var(--row-bg) center 55% / cover no-repeat;
+// a picture behind the row (About: the profile picture, Trifourlium: the flyer), cropped
+// to a thin strip that fills the gap between the heading and the label / triangle. It fades
+// out at both ends, so it is plainest in the middle of the gap and the texts stay clear.
+// --row-bg-x / --row-bg-y: which part of the picture shows
+.e-row-pic {
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-width: 48px;
+  margin-block: -10px;
+  background: var(--row-bg) var(--row-bg-x, 50%) var(--row-bg-y, 50%) / var(--row-bg-size, cover)
+    no-repeat;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 70%, transparent 100%);
+}
+
+// the picture takes the room, so the label no longer pushes itself to the right
+.e-row-bg .e-lab {
+  margin-left: 0;
 }
 
 .e-panel {
@@ -344,6 +351,16 @@ body[data-slug="index"] {
 
   .e-lab {
     display: none;
+  }
+
+  // rows with a picture: the heading keeps its own width, the picture fills the rest
+  .e-row-bg .e-h {
+    flex: 0 1 auto;
+  }
+
+  // a narrower picture so a wide heading (TRIFOURLIUM) still leaves room for the triangle
+  .e-row-pic {
+    min-width: 24px;
   }
 
   // a long heading (LINKS & CONTACT) may wrap; the triangle stays at the right end

@@ -77,8 +77,10 @@ const eHome = Component.EHome({
     intro: 2,
     linksSection: "各種リンク",
     more: "イベント概要と主要メンバーを見る",
+    // picture behind the row (the default flyer, for now in place of a TEIEN photo)
+    image: "static/trifourlium-live.png",
   },
-  activity: { title: "Activity", label: "出演履歴" },
+  activity: { title: "Activity", label: "過去の出演", image: "static/activity-mogra.jpg" },
   blog: {
     title: "Blog",
     latest: "最新：",
