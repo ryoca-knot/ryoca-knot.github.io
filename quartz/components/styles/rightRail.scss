@@ -1,36 +1,21 @@
 @use "../../styles/variables.scss" as *;
 
-// Right rail (D plan 4): fixed to the right edge on every page
+// Buttons at the right edge (E plan 4): fixed to the screen's right edge on every page
+// (not moved in with the 1000px column)
 .right-rail {
-  --rail-top: 24px;
   position: fixed;
   top: var(--rail-top);
-  // at the right edge of the 1280px page frame (the screen edge when narrower)
-  right: max(env(safe-area-inset-right, 0px), calc((100% - var(--page-max)) / 2));
+  right: 0;
   z-index: 50;
   display: flex;
   flex-direction: column;
   gap: 2px;
   width: var(--rail-w);
+  padding-right: env(safe-area-inset-right, 0px);
   font-family: var(--bodyFont);
-
-  @media all and ($mobile) {
-    --rail-top: 12px;
-    max-height: calc(100dvh - 24px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: none;
-  }
 }
 
-.rail-tools {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-bottom: 10px;
-}
-
-// square buttons: search (ink), theme and ↑ (outlined, no right border)
+// square buttons: search (ink), theme, ↑ and home (outlined, no line on the right)
 .rail-btn {
   display: flex;
   align-items: center;
@@ -40,13 +25,25 @@
   height: var(--rail-w);
   margin: 0;
   padding: 0;
-  border: 1px solid var(--d-ink);
+  border: 1px solid var(--e-ink);
   border-right: 0;
   border-radius: 0;
-  background: var(--d-bg);
-  color: var(--d-ink);
+  background: var(--e-bg);
+  color: var(--e-ink);
   font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  text-decoration: none;
   cursor: pointer;
+
+  &:hover {
+    color: var(--e-ink);
+  }
+}
+
+// home (subpages only): 8px apart from the other three, which do something else (6.1)
+.rail-btn-home {
+  margin-bottom: 6px;
 }
 
 .right-rail .search {
@@ -59,10 +56,11 @@
   width: var(--rail-w);
   height: var(--rail-w);
   padding: 0;
-  border: 0;
+  border: 1px solid var(--e-ink);
+  border-right: 0;
   border-radius: 0;
-  background: var(--d-ink);
-  color: var(--d-bg);
+  background: var(--e-ink);
+  color: var(--e-bg);
 
   & svg {
     margin: 0;
@@ -87,93 +85,42 @@
   }
 }
 
-.rail-btn-top {
-  height: 44px;
-  font-size: 18px;
-  line-height: 1;
-  text-decoration: none;
-  background: var(--d-bg);
-
-  &:hover {
-    color: var(--d-ink);
-  }
-}
-
-// table of contents: vertical tabs in each item's color
-.rail-tabs {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-bottom: 2px;
-}
-
-.rail-tab {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 12px 0;
-  writing-mode: vertical-rl;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  line-height: 1;
-  color: var(--d-on-key);
-  background: var(--key-top);
-  text-decoration: none;
-  transition: opacity 0.2s;
-
-  &:hover {
-    color: var(--d-on-key);
-    opacity: 0.85;
-  }
-
-  @media all and ($mobile) {
-    padding: 10px 0;
-    font-size: 12px;
-  }
-}
-
-@each $key in (about, trif, activity, blog, links) {
-  .rail-tab[data-k="#{$key}"] {
-    background: var(--key-#{$key});
-  }
-}
-
-// ---- search: a field that opens to the left of the button ---------------------
+// ---- search: a wide field that opens to the left of the button (4.2) -------------
 // Quartz's container stays a transparent full-screen layer (a click outside closes it)
 .right-rail .search > .search-container {
+  // the screen without its scroll bar (100vw would push the field under the button)
+  width: 100%;
   backdrop-filter: none;
   background: transparent;
 
   & > .search-space {
     position: absolute;
     top: var(--rail-top);
-    right: calc(
-      var(--rail-w) + max(env(safe-area-inset-right, 0px), calc((100% - var(--page-max)) / 2))
-    );
-    width: 380px;
+    right: calc(var(--rail-w) + env(safe-area-inset-right, 0px));
+    width: min(420px, calc(100vw - var(--rail-w) - 12px - env(safe-area-inset-right, 0px)));
     margin: 0;
-
-    @media all and ($mobile) {
-      width: calc(100vw - var(--rail-w) - 12px - env(safe-area-inset-right, 0px));
-    }
+    border: 1px solid var(--e-ink);
+    border-right: 0;
+    background: var(--e-bg);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
 
     & > * {
       border-radius: 0;
       margin-bottom: 0;
-      background: var(--d-bg);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+      background: var(--e-bg);
+      box-shadow: none;
     }
 
     & > .search-layout {
-      border: 1px solid var(--d-ink);
-      border-top: 0;
-      border-right: 0;
+      border: 0;
+
+      &.display-results {
+        border-top: 1px solid var(--e-line);
+      }
 
       & > div {
         height: auto;
-        max-height: calc(100dvh - 120px);
+        max-height: min(60vh, 520px);
         border-radius: 0;
       }
 
@@ -183,29 +130,63 @@
         width: 100%;
       }
 
+      // each result: the matching text, then the page it is on, small (4.2)
       & .result-card {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--e-line);
+        border-radius: 0;
         font-family: var(--bodyFont);
-        line-height: 1.5;
-        color: var(--d-ink);
+        line-height: 1.6;
+        color: var(--e-ink);
 
         &:hover,
         &:focus,
         &.focus {
-          background: var(--d-fill);
+          background: var(--e-fill);
         }
 
         & > h3 {
-          font-size: 15px;
-          font-weight: 700;
+          order: 2;
+          margin: 0;
+          font-size: 12px;
+          font-weight: 400;
+          color: var(--e-sub);
+        }
+
+        & > ul.tags {
+          order: 3;
+          margin: 0;
         }
 
         & > p.card-description {
+          order: 1;
           display: -webkit-box;
-          -webkit-line-clamp: 3;
+          -webkit-line-clamp: 2;
           -webkit-box-orient: vertical;
           overflow: hidden;
-          font-size: 13px;
-          color: var(--d-sub);
+          margin: 0;
+          font-size: 14px;
+          color: var(--e-ink);
+        }
+
+        & .highlight {
+          background: none;
+          color: inherit;
+          font-weight: 700;
+          text-decoration: underline;
+        }
+
+        &.no-match {
+          margin: 0;
+          font-size: 14px;
+          color: var(--e-sub);
+
+          &:hover {
+            background: none;
+          }
         }
       }
     }
@@ -217,30 +198,42 @@
   align-items: center;
   gap: 8px;
   box-sizing: border-box;
-  height: var(--rail-w);
+  height: 52px;
   padding: 0 4px 0 14px;
-  border: 1px solid var(--d-ink);
-  border-right: 0;
-  color: var(--d-ink);
+  color: var(--e-ink);
+
+  @media all and ($mobile) {
+    height: 44px;
+  }
 
   & > svg {
     flex-shrink: 0;
+    width: 16px;
+    color: var(--e-sub);
   }
 
   & > input.search-bar {
     flex: 1 1 auto;
     min-width: 0;
-    height: 100%;
+    height: 44px;
     margin: 0;
     padding: 0;
     border: 0;
     background: transparent;
     font-family: var(--bodyFont);
-    font-size: 15px;
-    color: var(--d-ink);
+    font-size: 16px;
+    color: var(--e-ink);
+    appearance: none;
 
     &:focus {
       outline: none;
+    }
+
+    // the field has its own "×"
+    &::-webkit-search-cancel-button,
+    &::-webkit-search-decoration {
+      display: none;
+      appearance: none;
     }
   }
 }
@@ -252,14 +245,8 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--d-ink);
+  color: var(--e-sub);
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rail-tab {
-    transition: none;
-  }
 }

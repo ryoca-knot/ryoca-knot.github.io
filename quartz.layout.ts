@@ -22,12 +22,11 @@ export const sharedPageComponents: SharedLayout = {
   // fixed to the right edge. SiteNav.tsx is kept but no longer used.
   header: [
     Component.RightRail({
-      items: [
-        { id: "about", label: "プロフィール", key: "about", match: ["about"] },
-        { id: "trifourlium", label: "主催イベント", key: "trif", match: ["trifourlium"] },
-        { id: "activity", label: "出演履歴", key: "activity", match: ["events"] },
-        { id: "blog", label: "ブログ", key: "blog", match: ["blog", "tags", ...blogFolders] },
-        { id: "links", label: "リンク・コンタクト", key: "links" },
+      pages: [
+        { key: "about", match: ["about"] },
+        { key: "trif", match: ["trifourlium"] },
+        { key: "activity", match: ["events"] },
+        { key: "blog", match: ["blog", "tags", ...blogFolders] },
       ],
     }),
   ],
@@ -72,46 +71,42 @@ const pageHead = Component.PageHead({
   ],
 })
 
-// top page (D plan 5): one page with About / Trifourlium / Activity / Blog / Links.
+// top page (E plan 5): the logo and five headline rows that open in place.
 // The texts below are shown only on the top page; everything else is read from content/
-// (index.md frontmatter, about.md, trifourlium.md, events.md, blog.md, links:)
-const onePageHome = Component.OnePageHome({
-  hero: {
-    tagline: `DJ, from ${base.split(",")[0]}`,
-    // provisional wording (decided with RyoCa); decoration only
-    side: "SINCE 2024 — CHIBA / NIIGATA",
+// (index.md frontmatter, trifourlium.md, events.md, blog.md, the posts, links: in index.md)
+const eHome = Component.EHome({
+  meta: {
+    left: "DJ — VRChat — 千葉出身・新潟在住",
+    // the genres line of the gigs page
+    right: "Garage, House, Electronica, Techno, pops, Anime, etc.",
   },
   about: {
-    heading: { en: "About", ja: "プロフィール" },
+    title: "About",
+    label: "プロフィール",
     slug: "about",
     more: "プロフィールの詳細とVRChatを見る",
   },
   trifourlium: {
-    slug: "trifourlium",
+    title: "Trifourlium",
     label: "主催イベント",
-    place: "VRCHAT / TEIEN",
+    slug: "trifourlium",
     intro: 2,
     linksSection: "各種リンク",
     more: "イベント概要と主要メンバーを見る",
   },
-  activity: {
-    heading: { en: "Activity", ja: "出演履歴" },
-    lines: [
-      "Garage, House, Electronica, Techno, pops, Anime, etc.",
-      "過去の出演履歴をまとめています。",
-    ],
-    more: "出演履歴をすべて見る",
-  },
+  activity: { title: "Activity", label: "出演履歴" },
   blog: {
-    heading: { en: "Blog", ja: "ブログ" },
+    title: "Blog",
+    latest: "最新：",
     slug: "blog",
     intro: "新しい記事から順に並んでいます。",
     more: "記事一覧を見る",
     labels: { music: "NowListening" },
   },
   links: {
-    heading: { en: "Links", ja: "リンク集" },
-    // index.md frontmatter (moved from links.md, D plan 2.3)
+    title: "Links & Contact",
+    label: "リンク・コンタクト",
+    // index.md frontmatter (moved from links.md, plan 2.3)
     sources: ["index"],
     note: [
       "連絡はメール・各種SNSのDMからお願いします。",
@@ -126,7 +121,7 @@ const onePageHome = Component.OnePageHome({
 export const defaultContentPageLayout: PageLayout = {
   beforeBody: [
     // home: the one-page top replaces the page (onePageHome.scss hides the Markdown body)
-    Component.ConditionalRender({ component: onePageHome, condition: isSlug("index") }),
+    Component.ConditionalRender({ component: eHome, condition: isSlug("index") }),
     Component.ConditionalRender({
       component: pageHead,
       condition: (page) => page.fileData.slug !== "index",

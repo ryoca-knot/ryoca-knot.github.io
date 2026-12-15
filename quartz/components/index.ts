@@ -39,6 +39,7 @@ import ContactBlock from "./ContactBlock"
 import EventOverview from "./EventOverview"
 import RightRail from "./RightRail"
 import OnePageHome from "./OnePageHome"
+import EHome from "./EHome"
 
 export {
   ArticleTitle,
@@ -82,4 +83,5 @@ export {
   EventOverview,
   RightRail,
   OnePageHome,
+  EHome,
 }

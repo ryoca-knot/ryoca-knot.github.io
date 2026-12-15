@@ -376,10 +376,7 @@ async function setupSearch(searchElement: Element, currentSlug: FullSlug, data: 
   async function displayResults(finalResults: Item[]) {
     removeAllChildren(results)
     if (finalResults.length === 0) {
-      results.innerHTML = `<a class="result-card no-match">
-          <h3>No results.</h3>
-          <p>Try another search term?</p>
-      </a>`
+      results.innerHTML = `<p class="result-card no-match">見つかりませんでした</p>`
     } else {
       results.append(...finalResults.map(resultToHTML))
     }
