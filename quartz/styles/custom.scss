@@ -2,13 +2,13 @@
 @use "./variables.scss" as *;
 
 // ============================================================================
-// RyoCa portal — D案: one page, no header, a rail at the right edge.
-// Spec: ryoca-d-plan-for-claude-code.md (section 3). Colors are only written here.
+// RyoCa portal — E案: one page of big headline rows, no header, buttons at the right edge.
+// Spec: ryoca-e-plan-for-claude-code.md (section 3). Colors are only written here.
 // ============================================================================
 
 // ---- fonts ------------------------------------------------------------------
-// Archivo with its width axis (wdth 62–125) and Instrument Serif Italic, both OFL
-// (licenses next to the files in quartz/static/fonts/)
+// Archivo with its width axis (wght 100–900, wdth 62–125), OFL (license next to the file in
+// quartz/static/fonts/). Google Fonts as loaded by Quartz cannot give the width axis.
 @font-face {
   font-family: "Archivo";
   src: url("static/fonts/archivo-variable-latin.woff2") format("woff2");
@@ -18,25 +18,15 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: "Instrument Serif";
-  src: url("static/fonts/instrument-serif-italic-latin.woff2") format("woff2");
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-
 // ---- tokens -----------------------------------------------------------------
 :root {
-  --d-bg: #ffffff;
-  --d-col: #eef0ee;
-  --d-ink: #161a18;
-  --d-sub: #5b635f;
-  --d-line: #d3d8d5;
-  --d-fill: #e8ebe9;
-  --d-on-key: #f4f5f4;
+  --e-bg: #ffffff;
+  --e-ink: #161a18;
+  --e-sub: #5b635f;
+  --e-line: #d3d8d5;
+  --e-fill: #e8ebe9;
+  --e-on-key: #f4f5f4;
 
-  --key-top: #405b60;
   --key-about: #2f6f8f;
   --key-activity: #5b4a8a;
   --key-trif: #2f5e3f;
@@ -50,103 +40,97 @@
   --status-red: #c84a4a;
 
   --wideFont: "Archivo", var(--bodyFont), sans-serif;
-  --serifFont: "Instrument Serif", serif;
   --monoFont: var(--codeFont), var(--bodyFont), monospace;
 
-  // gutters: left 40px, right 120px (the 52px rail included)
-  --gutter-l: 40px;
-  --gutter-r: 120px;
+  // width (3.3): the content stops at 1000px and sits in the middle; below that, at least
+  // 32px on the left and 84px on the right (the 52px buttons at the right edge included)
+  --maxw: 1000px;
+  --pl: 32px;
+  --pr: 84px;
   --rail-w: 52px;
+  --rail-top: 24px;
 
-  // older names still used by the subpage styles
-  --grid-line: var(--d-col);
-  --key-on: var(--d-on-key);
+  color-scheme: light;
 
   @media all and ($mobile) {
-    --gutter-l: 20px;
-    --gutter-r: 60px;
+    --pl: 20px;
+    --pr: 60px;
     --rail-w: 44px;
+    --rail-top: 12px;
   }
 }
 
 :root[saved-theme="dark"] {
-  --d-bg: #16202e;
-  --d-col: #1d2939;
-  --d-ink: #e8edf3;
-  --d-sub: #a0acbd;
-  --d-line: #2e3c50;
-  --d-fill: #212d3e;
-  --d-on-key: #121a26;
+  --e-bg: #16202e;
+  --e-ink: #e8edf3;
+  --e-sub: #a0acbd;
+  --e-line: #2e3c50;
+  --e-fill: #212d3e;
+  --e-on-key: #121a26;
 
-  --key-top: #9cc4c8;
   --key-about: #9ccbe2;
   --key-activity: #c7bbec;
   --key-trif: #a8dcb5;
   --key-blog: #f7c6d1;
   --key-links: #ecca74;
+
+  color-scheme: dark;
 }
 
-// key color of the page: the rail marks the page's item (data-page-key), see RightRail.tsx
+// key color of the page: the right-edge buttons carry the page's item (data-page-key,
+// RightRail.tsx); pages of no item use the ink color
 body {
-  --key: var(--key-top);
-  --tertiary: color-mix(in srgb, var(--key) 70%, var(--d-ink));
+  --key: var(--e-ink);
 }
 
 @each $name in (about, activity, trif, blog, links) {
   body:has(.right-rail[data-page-key="#{$name}"]) {
     --key: var(--key-#{$name});
     --secondary: var(--key-#{$name});
+    --tertiary: var(--key-#{$name});
   }
 }
 
 // ---- page -----------------------------------------------------------------
-// 12 thin vertical lines over the whole page (6 on phones)
 html {
   scroll-behavior: smooth;
-
-  @media (prefers-reduced-motion: reduce) {
-    scroll-behavior: auto;
-  }
+  scroll-padding-top: 24px;
 }
 
 body {
-  background-color: var(--d-bg);
-  color: var(--d-ink);
+  background-color: var(--e-bg);
+  color: var(--e-ink);
   font-size: 15px;
-  line-height: 2;
-
-  @media all and ($mobile) {
-    line-height: 1.9;
-  }
+  line-height: 1.8;
+  overflow-x: clip;
 }
 
-// one column, no sidebars; the right gutter leaves room for the rail.
-// The page is the reference's 1280px frame: on wider screens it sits in the middle
-// (the column lines and the rail follow it) instead of stretching across the screen.
-:root {
-  --page-max: 1280px;
-}
-
+// one column, no sidebars. #quartz-body spans the screen; the column and the footer each
+// pad themselves (100% below is the screen width), so the footer's rule can run edge to edge
 .page {
   max-width: none;
+  margin: 0;
 }
 
 .page > #quartz-body {
   display: block;
-  box-sizing: border-box;
-  max-width: var(--page-max);
   min-height: 100vh;
-  margin: 0 auto;
-  padding: 0 var(--gutter-r) 0 var(--gutter-l) !important;
-  background-image: linear-gradient(90deg, var(--d-col) 1px, transparent 1px);
-  background-size: calc(100% / 12) 100%;
-
-  @media all and ($mobile) {
-    background-size: calc(100% / 6) 100%;
-  }
+  margin: 0;
+  padding: 0 !important;
 
   & > .sidebar {
     display: none !important;
+  }
+
+  & .center,
+  & > footer {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+    padding-left: max(var(--pl), calc((100% - var(--maxw)) / 2));
+    padding-right: max(var(--pr), calc((100% - var(--maxw)) / 2));
   }
 
   & .page-header {
@@ -158,358 +142,372 @@ body {
   }
 }
 
-// readable widths inside the content column (subpages)
-:root {
-  --article-max: 720px;
-}
-
-// keyboard focus: always visible
+// keyboard focus (3.3): a 2px ink line, 3px outside
 :focus-visible {
-  outline: 2px solid var(--key);
-  outline-offset: 2px;
+  outline: 2px solid var(--e-ink);
+  outline-offset: 3px;
 }
 
-// ---- type -----------------------------------------------------------------
-.display {
-  font-family: var(--wideFont);
-  font-stretch: 125%;
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  line-height: 0.92;
-  color: var(--dark);
-}
-
-.italic {
-  font-family: var(--serifFont);
-  font-style: italic;
-  font-weight: 400;
-  color: var(--dark);
-}
-
-.mono {
-  font-family: var(--codeFont);
-  letter-spacing: 0.02em;
-}
-
-.lead {
-  font-family: var(--bodyFont);
-  font-weight: 500;
-  font-size: clamp(24px, 2.8vw, 36px);
-  line-height: 1.5;
-  color: var(--dark);
-}
-
-// ---- pills and links --------------------------------------------------------
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  padding: 0.55rem 1.2rem;
-  border: 1px solid var(--dark);
-  border-radius: 999px;
-  font-family: var(--wideFont);
-  font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
-  white-space: nowrap;
-  color: var(--dark);
-  background: none;
-  transition:
-    background-color 0.2s,
-    color 0.2s,
-    opacity 0.2s;
-
-  &.pill-key {
-    background: var(--key);
-    border-color: var(--key);
-    color: var(--key-on);
-
-    &:hover {
-      opacity: 0.85;
-    }
+// reduced motion (3.3): no turning, no color fades, no smooth scrolling
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 
-  &.pill-line:hover {
-    background: var(--dark);
-    color: var(--light);
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
   }
 }
 
-.pill-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+// ---- shared parts (top page panels and subpages) ------------------------------
+.e-mono {
+  font-family: var(--monoFont);
 }
 
-// "プロフィールを詳しく →": bold text, no underline
-.plain-link {
-  color: var(--dark);
-  font-weight: 700;
-  font-size: 14px;
-
-  &:hover {
-    opacity: 0.6;
-  }
+.e-sub {
+  color: var(--e-sub);
 }
 
-// lists of links (link rows, blog cards): a quiet fade on hover, no fills
-a.link-row,
-a.post-card {
-  transition: opacity 0.2s;
-
-  &:hover {
-    opacity: 0.6;
-  }
-}
-
-// ---- sections and tables ----------------------------------------------------
-.portal-section {
-  margin-top: 5rem;
-}
-
-.section-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--dark);
-  font-family: var(--codeFont);
-  font-size: 12px;
-  line-height: 1.4;
-  letter-spacing: 0.04em;
-  color: var(--dark);
-
-  & a {
-    color: var(--dark);
-    font-weight: 400;
-
-    &:hover {
-      color: var(--key);
-    }
-  }
-}
-
-// label / value rows; the last row closes with an ink rule
-.data-table {
-  margin: 0;
-
-  & > div {
-    display: grid;
-    grid-template-columns: 10rem minmax(0, 1fr);
-    gap: 1rem;
-    align-items: baseline;
-    padding: 0.6rem 0;
-    border-bottom: 1px solid var(--lightgray);
-
-    &:first-child {
-      border-top: 1px solid var(--dark);
-    }
-
-    &:last-child {
-      border-bottom-color: var(--dark);
-    }
-  }
-
-  & dt {
-    margin: 0;
-    font-family: var(--codeFont);
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    color: var(--gray);
-  }
-
-  & dd {
-    margin: 0;
-    font-weight: 700;
-    color: var(--dark);
-  }
-
-  & a {
-    color: inherit;
-    font-weight: inherit;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 4px;
-  }
-}
-
-.section-head + .data-table > div:first-child {
-  border-top: 0;
-}
-
-.rule-table {
-  width: 100%;
-  margin: 0;
-  border-collapse: collapse;
-  font-size: 14px;
-  line-height: 1.6;
-
-  & th {
-    padding: 0.75rem 1rem 0.5rem 0;
-    border-bottom: 1px solid var(--lightgray);
-    font-family: var(--codeFont);
-    font-weight: 400;
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    text-align: left;
-    color: var(--gray);
-  }
-
-  & td {
-    padding: 0.7rem 1rem 0.7rem 0;
-    border-bottom: 1px solid var(--lightgray);
-    vertical-align: baseline;
-    color: var(--dark);
-
-    &.mono {
-      font-size: 12px;
-      white-space: nowrap;
-    }
-
-    &.strong {
-      font-weight: 700;
-    }
-  }
-
-  & tbody tr:last-child td {
-    border-bottom-color: var(--dark);
-  }
-
-  & a {
-    color: inherit;
-    font-weight: inherit;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 4px;
-  }
-}
-
-// ---- link list (home LINKS_ and the Links page) -------------------------------
-.link-rows {
+// three equal columns; 14px / 20px inside each cell, 1px --e-line between cells (3.3)
+.e-g3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
 
   & > li {
     margin: 0;
-    border-bottom: 1px solid var(--lightgray);
+  }
+}
 
-    &:last-child {
-      border-bottom-color: var(--dark);
+.e-c {
+  box-sizing: border-box;
+  padding: 20px 14px;
+}
+
+.e-span2 {
+  grid-column: span 2;
+}
+
+.e-span3 {
+  grid-column: 1 / -1;
+}
+
+.e-br {
+  border-right: 1px solid var(--e-line);
+}
+
+.e-bb {
+  border-bottom: 1px solid var(--e-line);
+}
+
+.e-bt {
+  border-top: 1px solid var(--e-line);
+}
+
+// small labels such as "各種リンク_"
+.e-label {
+  margin: 0;
+  padding: 40px 14px 10px;
+  border-bottom: 1px solid var(--e-line);
+  font-family: var(--monoFont);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--e-sub);
+
+  &.first {
+    padding-top: 14px;
+  }
+}
+
+// the name in the About cells: Archivo at 125% width
+.e-name {
+  font-family: var(--wideFont);
+  font-stretch: 125%;
+  font-weight: 900;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+// "〜を見る →": a right-aligned row with a colored dot
+.e-more-row {
+  display: flex;
+  justify-content: flex-end;
+  border-bottom: 1px solid var(--e-line);
+}
+
+.e-more {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--e-ink);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--e-ink);
+  }
+}
+
+.e-dot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--key);
+  color: var(--e-on-key);
+  font-size: 15px;
+  line-height: 1;
+}
+
+// service icon: 44px, rounded corners
+.e-icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--e-ink);
+  border-radius: 12px;
+  color: var(--e-ink);
+}
+
+// link card: icon, name, description, domain
+.e-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  color: var(--e-ink);
+  font-weight: 400;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--e-ink);
+  }
+
+  &:hover .e-card-name {
+    color: var(--key);
+  }
+}
+
+.e-card-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.e-card-name {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+  transition: color 0.15s;
+}
+
+.e-card-desc {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--e-sub);
+}
+
+.e-card-host {
+  font-family: var(--monoFont);
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--e-sub);
+}
+
+.e-card-id {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+// rounded buttons (blog categories, years of the gigs page)
+.e-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--e-line);
+  border-radius: 999px;
+  background: none;
+  color: var(--e-ink);
+  font-family: var(--bodyFont);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--e-ink);
+    border-color: var(--e-ink);
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--key);
+    border-color: var(--key);
+    color: var(--e-on-key);
+  }
+
+  & > .e-pill-n {
+    font-size: 12px;
+    opacity: 0.8;
+  }
+}
+
+// triangles: ▼ (opens) and ▶ (goes to another page), inside a 44px box
+.e-tri {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  transition: transform 0.2s;
+
+  &::before {
+    content: "";
+    width: 16px;
+    height: 11px;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+
+  &.e-tri-go::before {
+    width: 11px;
+    height: 16px;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+}
+
+// label / value rows: the label in the first column, the value in the other two
+.e-kv {
+  margin: 0;
+
+  & > div {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: 1px solid var(--e-line);
+  }
+
+  & dt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 14px;
+    border-right: 1px solid var(--e-line);
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--e-sub);
+  }
+
+  & dd {
+    display: flex;
+    align-items: center;
+    grid-column: 2 / -1;
+    margin: 0;
+    padding: 14px;
+
+    & ul {
+      margin: 0;
+      padding-left: 1.2em;
     }
   }
 }
 
-.link-row {
-  display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1rem;
-  padding: 1.1rem 0.5rem 1.1rem 0;
-  color: var(--dark);
-  font-weight: 400;
+.e-status {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
 }
 
-.link-row-no {
-  padding-left: 0.25rem;
-  font-family: var(--codeFont);
-  font-size: 12px;
-  color: var(--gray);
+.e-status-blue {
+  background: var(--status-blue);
 }
 
-.link-row-label {
-  font-weight: 700;
-  font-size: 22px;
-  line-height: 1.4;
+.e-status-green {
+  background: var(--status-green);
+}
 
-  .big & {
-    font-size: 32px;
+.e-status-orange {
+  background: var(--status-orange);
+}
+
+.e-status-red {
+  background: var(--status-red);
+}
+
+@media all and ($mobile) {
+  .e-g3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .e-span2,
+  .e-span3 {
+    grid-column: auto;
+  }
+
+  // one column: no vertical lines, a horizontal line under each cell instead
+  .e-g3 > .e-br {
+    border-right: 0;
+    border-bottom: 1px solid var(--e-line);
+  }
+
+  .e-kv > div {
+    grid-template-columns: 30% minmax(0, 1fr);
+  }
+
+  .e-kv dd {
+    grid-column: 2;
   }
 }
 
-.link-row-right {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  font-size: 13px;
-  color: var(--gray);
-}
-
-.link-row-note.mono,
-.link-row-note {
-  font-family: var(--codeFont);
-  font-size: 12px;
-}
-
-// ---- blog cards -------------------------------------------------------------
-// three columns divided by thin rules, like a table; each card is title + date
-.post-cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-left: 1px solid var(--lightgray);
-  border-top: 1px solid var(--lightgray);
-
-  .section-head + & {
-    border-top: 0;
-  }
-}
-
-.post-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 1.1rem 1rem 1.25rem;
-  border-right: 1px solid var(--lightgray);
-  border-bottom: 1px solid var(--lightgray);
-  color: var(--dark);
-  font-weight: 400;
-}
-
-.post-card-title {
-  font-weight: 700;
-  font-size: 15px;
-  line-height: 1.7;
-}
-
-.post-card-date {
-  font-family: var(--codeFont);
-  font-size: 11px;
-  color: var(--gray);
-}
-
-.blog-intro {
-  display: none;
-}
-
-// tag pages: no "N items with this tag" line
-.page-listing > p:first-child {
-  display: none;
-}
-
-// ---- article body -------------------------------------------------------------
-// a readable column indented two columns from the left
-// a readable column centered in the content column
+// ---- article body (blog posts) -------------------------------------------------
 .center > article {
-  max-width: var(--article-max);
-  margin-inline: auto;
+  max-width: 680px;
+  margin: 0;
+  padding: 28px 14px 0;
   font-size: 16px;
   line-height: 2.05;
 
   & h1,
   & h2,
-  & h3 {
+  & h3,
+  & h4 {
     font-family: var(--bodyFont);
     font-weight: 700;
-    color: var(--dark);
+    color: var(--e-ink);
     line-height: 1.5;
   }
 
   & > h1,
   & > h2 {
-    margin-top: 3.5rem;
+    margin-top: 3rem;
     padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--dark);
+    border-bottom: 1px solid var(--e-ink);
     font-size: 22px;
   }
 
@@ -517,18 +515,24 @@ a.post-card {
     font-size: 18px;
   }
 
+  // links (6.2): the text keeps its color, a quiet underline in the page's color
   & a,
-  & a.internal {
-    color: var(--dark);
-    font-weight: 400;
+  & a.internal,
+  & a.external {
+    color: inherit;
+    font-weight: inherit;
     background: none;
+    padding: 0;
+    border-radius: 0;
     text-decoration: underline;
-    text-decoration-color: var(--key);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 5px;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: color-mix(in srgb, var(--key) 70%, transparent);
+    text-underline-offset: 4.5px;
+    transition: text-decoration-color 0.15s;
 
     &:hover {
-      color: var(--key);
+      color: inherit;
+      text-decoration-color: var(--key);
     }
   }
 
@@ -536,78 +540,29 @@ a.post-card {
     margin: 1.5rem 0;
     padding: 0 0 0 1.25rem;
     border-left: 3px solid var(--key);
-    color: var(--darkgray);
+    color: var(--e-sub);
   }
 
   & hr {
     border: 0;
-    border-top: 1px solid var(--lightgray);
+    border-top: 1px solid var(--e-line);
   }
 
   & img {
     border-radius: 0;
   }
-}
 
-// mix / music embeds: square corners
-.center > article iframe {
-  border-radius: 0 !important;
+  & iframe {
+    border-radius: 0 !important;
+  }
 }
 
 // change log under the article (frontmatter "changelog")
 .changelog-wrapper {
-  max-width: var(--article-max);
-  margin-inline: auto !important;
   box-sizing: border-box;
+  max-width: 680px;
+  margin: 28px 0 0 !important;
   border-radius: 0 !important;
-}
-
-@media all and ($mobile) {
-  body {
-    font-size: 14px;
-  }
-
-  .portal-section {
-    margin-top: 3.5rem;
-  }
-
-  .data-table > div {
-    grid-template-columns: 7.5rem minmax(0, 1fr);
-  }
-
-  .link-row {
-    grid-template-columns: 2rem minmax(0, 1fr) auto;
-    gap: 0.6rem;
-  }
-
-  .link-row-label {
-    font-size: 17px;
-
-    .big & {
-      font-size: 22px;
-    }
-  }
-
-  .link-row-right .pill {
-    padding: 0.45rem 0.8rem;
-    font-size: 11px;
-  }
-
-  .post-cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .rule-table {
-    font-size: 13px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pill,
-  .link-row,
-  .post-card {
-    transition: none;
-  }
 }
 
 // Auto Card Link (```cardlink blocks from Obsidian)
@@ -618,9 +573,9 @@ a.post-card {
     display: flex;
     height: 7.5rem;
     overflow: hidden;
-    color: var(--darkgray);
-    background-color: var(--light);
-    border: 1px solid var(--lightgray);
+    color: var(--e-ink);
+    background-color: var(--e-bg);
+    border: 1px solid var(--e-line);
     border-radius: 0;
     padding: 0;
     line-height: 1.4;
@@ -629,7 +584,7 @@ a.post-card {
     transition: border-color 0.2s ease;
 
     &:hover {
-      border-color: var(--tertiary);
+      border-color: var(--e-ink);
     }
 
     .external-icon {
@@ -648,8 +603,8 @@ a.post-card {
   }
 
   .auto-card-link-title {
-    color: var(--dark);
-    font-weight: 600;
+    color: var(--e-ink);
+    font-weight: 700;
     font-size: 1rem;
     overflow: hidden;
     white-space: nowrap;
@@ -657,7 +612,7 @@ a.post-card {
   }
 
   .auto-card-link-description {
-    color: var(--gray);
+    color: var(--e-sub);
     font-size: 0.85rem;
     overflow: hidden;
     display: -webkit-box;
@@ -669,7 +624,8 @@ a.post-card {
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    color: var(--secondary);
+    color: var(--e-sub);
+    font-family: var(--monoFont);
     font-size: 0.75rem;
     overflow: hidden;
     white-space: nowrap;
@@ -687,7 +643,7 @@ a.post-card {
     flex-shrink: 0;
     width: 30%;
     max-width: 14rem;
-    border-left: 1px solid var(--lightgray);
+    border-left: 1px solid var(--e-line);
 
     img {
       width: 100%;
@@ -706,20 +662,4 @@ a.post-card {
       -webkit-line-clamp: 1;
     }
   }
-}
-
-// blog posts: the heading lines up with the centered body column
-.post-head {
-  max-width: var(--article-max);
-  margin-inline: auto;
-}
-
-// profile / event pages: room between the blocks above and the Markdown body
-body:is([data-slug="about"], [data-slug="trifourlium"]) .center > article {
-  margin-top: 5rem;
-}
-
-.link-row-arrow {
-  font-size: 16px;
-  color: var(--gray);
 }

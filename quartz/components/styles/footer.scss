@@ -1,25 +1,20 @@
 @use "../../styles/variables.scss" as *;
 
-// 24px under the last section; the rule spans the whole page width (gutters included)
-body .page > #quartz-body > footer,
-footer {
+// Footer (E plan 5.7): 40px under the content, a --e-line rule across the screen, the text in
+// the same 1000px column as the content (custom.scss gives the left / right padding)
+body .page > #quartz-body > footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 4px 24px;
-  max-width: none;
-  min-width: 0;
-  margin: 24px calc(-1 * var(--gutter-r)) 0 calc(-1 * var(--gutter-l));
-  padding: 20px var(--gutter-r) 28px var(--gutter-l);
-  border-top: 1px solid var(--d-line);
+  gap: 8px;
+  margin-top: 40px;
+  padding-top: 20px;
+  padding-bottom: 28px;
+  border-top: 1px solid var(--e-line);
   font-family: var(--codeFont);
   font-size: 11px;
   line-height: 1.6;
-  color: var(--d-sub);
+  color: var(--e-sub);
   text-align: left;
-}
-
-// subpages: more room between the article and the footer
-body:not([data-slug="index"]) .page > #quartz-body > footer {
-  margin-top: 4rem;
+  opacity: 1;
 }

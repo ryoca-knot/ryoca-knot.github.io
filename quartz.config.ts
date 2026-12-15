@@ -122,27 +122,27 @@ const config: QuartzConfig = {
     theme: {
       fontOrigin: "googleFonts",
       cdnCaching: true,
-      // 日本語は見出し・本文とも Zen Kaku Gothic New（D案）。英字の大見出し（Archivo の幅広）と
-      // イタリック（Instrument Serif）は quartz/static/fonts/ のファイルを custom.scss の
-      // @font-face で読み込む（Google Fonts の読み込みでは Archivo の幅の軸を指定できないため）
+      // 日本語は見出し・本文とも Zen Kaku Gothic New（E案 3.2）。英字の大きな文字（Archivo、幅の
+      // 軸あり）は quartz/static/fonts/ のファイルを custom.scss の @font-face で読み込む
+      // （Google Fonts の読み込みでは Archivo の幅の軸を指定できないため）
       typography: {
         header: { name: "Zen Kaku Gothic New", weights: [400, 500, 700] },
         body: { name: "Zen Kaku Gothic New", weights: [400, 500, 700], includeItalic: false },
         code: "IBM Plex Mono",
       },
-      // D案の色（custom.scss の --d-* と同じ値。ダークはネイビー）。Quartz 標準の部品（検索の
-      // 結果など）もこの色になる。secondary はキーカラーの既定値で、各ページでは右端レールが
-      // 項目の色に置き換える（RightRail.tsx）
+      // E案の色（custom.scss の --e-* と同じ値。ダークはネイビー）。Quartz 標準の部品（検索の
+      // 結果など）もこの色になる。secondary / tertiary は既定では文字の色で、各ページでは
+      // custom.scss がその項目の色（--key-*）に置き換える
       colors: {
         lightMode: {
-          light: "#ffffff", // --d-bg
-          lightgray: "#d3d8d5", // --d-line
-          gray: "#5b635f", // --d-sub
-          darkgray: "#161a18", // --d-ink
-          dark: "#161a18", // --d-ink
-          secondary: "#405b60", // --key-top
-          tertiary: "#2b4044",
-          highlight: "#e8ebe9", // --d-fill
+          light: "#ffffff", // --e-bg
+          lightgray: "#d3d8d5", // --e-line
+          gray: "#5b635f", // --e-sub
+          darkgray: "#161a18", // --e-ink
+          dark: "#161a18", // --e-ink
+          secondary: "#161a18", // --e-ink
+          tertiary: "#161a18",
+          highlight: "#e8ebe9", // --e-fill
           textHighlight: "#ecca7466",
         },
         darkMode: {
@@ -151,8 +151,8 @@ const config: QuartzConfig = {
           gray: "#a0acbd",
           darkgray: "#e8edf3",
           dark: "#e8edf3",
-          secondary: "#9cc4c8",
-          tertiary: "#c3dde0",
+          secondary: "#e8edf3",
+          tertiary: "#e8edf3",
           highlight: "#212d3e",
           textHighlight: "#ecca7444",
         },
