@@ -2,17 +2,15 @@ import { ComponentChildren } from "preact"
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
 import { FullSlug, joinSegments, pathToRoot, resolveRelative } from "../util/path"
 import { QuartzPluginData } from "../plugins/vfile"
-import { formatDate, getDate } from "./Date"
 import { EVENTS_SLUG, findPage, readLinks, SiteLink } from "./siteData"
 import { recentPosts } from "./portalParts"
+import { PostRows } from "./EPosts"
 import { Icon } from "./icons"
 import { introParagraphs, readLinkCards, render, splitPage } from "./homeContent"
 import { toString } from "hast-util-to-string"
-import { concatenateResources } from "../util/resources"
 // @ts-ignore
 import script from "./scripts/eHome.inline"
 // @ts-ignore
-import filterScript from "./scripts/eFilters.inline"
 import style from "./styles/eHome.scss"
 
 type Key = "about" | "trif" | "activity" | "blog" | "links"
@@ -46,10 +44,11 @@ interface Options {
     // picture behind the row, from the site root
     image?: string
     slug: string
-    intro: string
+    // the small label on the newest post (e.g. "Latest")
+    latest: string
+    // how many posts are listed
+    count: number
     more: string
-    // display names per tag (e.g. music -> NowListening); others are capitalized
-    labels?: Record<string, string>
   }
   links: {
     title: string
@@ -250,13 +249,7 @@ export default ((opts: Options) => {
 
           {/* Blog (5.5) */}
           <Row id="blog" k="blog" title={opts.blog.title} bg={pic(opts.blog.image)}>
-            <BlogPanel
-              posts={posts}
-              cfg={cfg}
-              current={current}
-              opts={opts.blog}
-              legend={blogLegend(findPage(allFiles, opts.blog.slug))}
-            />
+            <BlogPanel posts={posts} cfg={cfg} current={current} opts={opts.blog} />
           </Row>
 
           {/* Links & Contact (5.6) */}
@@ -269,7 +262,7 @@ export default ((opts: Options) => {
   }
 
   EHome.css = style
-  EHome.afterDOMLoaded = concatenateResources(filterScript, script)
+  EHome.afterDOMLoaded = script
   return EHome
 }) satisfies QuartzComponentConstructor<Options>
 
@@ -346,52 +339,24 @@ export function Filters(props: { posts: QuartzPluginData[]; labels?: Record<stri
   )
 }
 
+// Blog (5.5): the newest posts as rows (the first one marked "Latest"), then the Blog page
 function BlogPanel(props: {
   posts: QuartzPluginData[]
   cfg: QuartzComponentProps["cfg"]
   current: FullSlug
   opts: Options["blog"]
-  legend?: string
 }) {
   const { posts, cfg, current, opts } = props
   return (
-    <div class="e-blog" data-filter-scope>
-      <div class="e-arrows">
-        <button type="button" class="e-arrow" data-dir="-1" aria-label="前の記事へ">
-          ←
-        </button>
-        <button type="button" class="e-arrow" data-dir="1" aria-label="次の記事へ">
-          →
-        </button>
-      </div>
-      <div class="e-blog-bar">
-        <span class="e-blog-intro">{opts.intro}</span>
-        {props.legend && <span class="e-blog-legend">{props.legend}</span>}
-        <Filters posts={posts} labels={opts.labels} />
-      </div>
-      <ul class="e-track" tabIndex={0} aria-label="記事の一覧（左右の矢印キーでも送れます）">
-        {posts.map((p) => {
-          const date = getDate(cfg, p)
-          const tags = p.frontmatter?.tags ?? []
-          return (
-            <li class="e-post" data-tags={tags.join(" ")}>
-              <a href={resolveRelative(current, p.slug!)}>
-                {date && (
-                  <time class="e-post-date" datetime={date.toISOString()}>
-                    {formatDate(date, "en-US")}
-                  </time>
-                )}
-                <span class="e-post-title">{p.frontmatter?.title}</span>
-                {tags.length > 0 && (
-                  <span class="e-post-tags">{tags.map((t) => `#${t}`).join(" ")}</span>
-                )}
-              </a>
-            </li>
-          )
-        })}
-      </ul>
+    <div class="e-blog">
+      <PostRows
+        cfg={cfg}
+        current={current}
+        posts={posts.slice(0, opts.count)}
+        firstLabel={opts.latest}
+      />
       <MoreLink href={resolveRelative(current, opts.slug as FullSlug)}>
-        {opts.more}（<span class="e-count">{posts.length}</span>件）
+        {opts.more}（{posts.length}件）
       </MoreLink>
     </div>
   )

@@ -82,9 +82,9 @@ const eHome = Component.EHome({
   blog: {
     title: "Blog",
     slug: "blog",
-    intro: "新しい記事から順に並んでいます。",
+    latest: "Latest",
+    count: 5,
     more: "記事一覧を見る",
-    labels: tagLabels,
   },
   links: {
     title: "Links & Contact",
