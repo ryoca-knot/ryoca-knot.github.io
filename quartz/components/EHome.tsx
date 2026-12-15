@@ -20,8 +20,6 @@ type Key = "about" | "trif" | "activity" | "blog" | "links"
 // Texts shown only on the top page (E plan 0.2-1, 5): passed from quartz.layout.ts.
 // Everything else is read from content/ (index.md, trifourlium.md, events.md, blog.md, posts).
 interface Options {
-  // the line under the logo: left / right (the right one is shown in capitals)
-  meta: { left: string; right: string }
   about: {
     title: string
     label: string
@@ -102,13 +100,16 @@ function Row(props: {
   k: Key
   title: string
   label: ComponentChildren
-  thumb?: ComponentChildren
+  // a picture laid behind the row, cropped to a thin strip
+  bg?: string
   children: ComponentChildren
 }) {
   return (
     <details class="e-row" id={props.id} data-k={props.k}>
-      <summary>
-        {props.thumb}
+      <summary
+        class={props.bg ? "e-row-bg" : undefined}
+        style={props.bg ? `--row-bg: url("${props.bg}")` : undefined}
+      >
         <span class="e-h">{props.title}</span>
         <span class="e-lab">{props.label}</span>
         <span class="e-tri" aria-hidden="true" />
@@ -147,24 +148,30 @@ export default ((opts: Options) => {
 
     return (
       <div class={`e-home ${displayClass ?? ""}`}>
-        {/* logo and the line under it (5.1) */}
+        {/* logo (5.1) */}
         <section id="top" class="e-top">
-          <h1 class="e-logo">{name}</h1>
-          <div class="e-meta">
-            <span>{opts.meta.left}</span>
-            <span class="e-meta-right">{opts.meta.right}</span>
-          </div>
+          {/* the logo (mark + name): black in light, white in dark; the h1 reads as the name */}
+          <h1 class="e-logo">
+            <img
+              class="e-logo-light"
+              src={joinSegments(pathToRoot(current), "static/logo/horizontal_black.png")}
+              alt={name}
+              width={5207}
+              height={852}
+            />
+            <img
+              class="e-logo-dark"
+              src={joinSegments(pathToRoot(current), "static/logo/horizontal_white.png")}
+              alt=""
+              width={5207}
+              height={852}
+            />
+          </h1>
         </section>
 
         <nav class="e-list" aria-label="ページの目次">
           {/* About (5.3) */}
-          <Row
-            id="about"
-            k="about"
-            title={opts.about.title}
-            label={opts.about.label}
-            thumb={<span class="e-th">{avatar && <img src={avatar} alt="" loading="lazy" />}</span>}
-          >
+          <Row id="about" k="about" title={opts.about.title} label={opts.about.label} bg={avatar}>
             <div class="e-g3 e-bb e-about">
               <div class="e-c e-br e-about-photo">
                 {avatar ? (
@@ -174,9 +181,12 @@ export default ((opts: Options) => {
                 )}
               </div>
               <div class="e-c e-span2 e-about-text">
-                <span class="e-name">{name}</span>
-                {reading && <span class="e-about-reading">{reading}</span>}
-                {origin && <span class="e-about-origin">{origin}</span>}
+                {/* name, reading, origin: beside the photo on phones */}
+                <span class="e-about-head">
+                  <span class="e-name">{name}</span>
+                  {reading && <span class="e-about-reading">{reading}</span>}
+                  {origin && <span class="e-about-origin">{origin}</span>}
+                </span>
                 {bioRest.length > 0 && (
                   <p class="e-about-bio">
                     {bioRest.map((line, i) => (
@@ -198,7 +208,6 @@ export default ((opts: Options) => {
             k="trif"
             title={opts.trifourlium.title}
             label={opts.trifourlium.label}
-            thumb={<span class="e-th e-th-trif" aria-hidden="true" />}
           >
             {trifPage && <TrifPanel page={trifPage} opts={opts.trifourlium} />}
             <MoreLink href={rel(opts.trifourlium.slug)}>{opts.trifourlium.more}</MoreLink>

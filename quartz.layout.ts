@@ -64,11 +64,6 @@ const pageHead = Component.PageHead({
 // The texts below are shown only on the top page; everything else is read from content/
 // (index.md frontmatter, trifourlium.md, events.md, blog.md, the posts, links: in index.md)
 const eHome = Component.EHome({
-  meta: {
-    left: "DJ — VRChat — 千葉出身・新潟在住",
-    // the genres line of the gigs page
-    right: "Garage, House, Electronica, Techno, pops, Anime, etc.",
-  },
   about: {
     title: "About",
     label: "プロフィール",

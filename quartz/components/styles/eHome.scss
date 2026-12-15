@@ -24,42 +24,42 @@ body[data-slug="index"] {
   }
 }
 
-// ---- logo and the line under it (5.1) --------------------------------------------
+// ---- logo (5.1) ------------------------------------------------------------------
 .e-top {
-  padding-top: 16px;
+  padding: 16px 0 40px;
 }
 
+// the logo image: the whole column on phones, up to 780px on wide screens
 .e-logo {
   margin: 0;
-  font-family: var(--wideFont);
-  font-weight: 400;
-  font-size: clamp(84px, 15.6vw, 200px);
-  line-height: 0.86;
-  letter-spacing: -0.04em;
-  color: var(--e-ink);
+  line-height: 0;
+
+  & img {
+    display: block;
+    width: min(100%, 780px);
+    height: auto;
+    margin: 0;
+    border-radius: 0;
+  }
 }
 
-.e-meta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 6px 24px;
-  padding: 44px 0 16px;
-  border-bottom: 3px solid var(--e-ink);
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.5;
+.e-logo-dark {
+  display: none !important;
 }
 
-.e-meta-right {
-  font-family: var(--wideFont);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+:root[saved-theme="dark"] {
+  & .e-logo-light {
+    display: none !important;
+  }
+
+  & .e-logo-dark {
+    display: block !important;
+  }
 }
 
 // ---- headline rows (5.2) --------------------------------------------------------
 .e-list {
+  border-top: 3px solid var(--e-ink);
   border-bottom: 3px solid var(--e-ink);
 }
 
@@ -126,28 +126,16 @@ body[data-slug="index"] {
   text-align: right;
 }
 
-// small picture at the head of a row
-.e-th {
-  flex: none;
-  width: 76px;
-  height: 76px;
-  overflow: hidden;
-  background: var(--e-fill);
-
-  & img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    object-fit: cover;
-    border-radius: 0;
-  }
-}
-
-// TEIEN photo: not chosen yet, its place in the item's color
-.e-th-trif {
-  width: 74px;
-  background: var(--key-trif);
+// About: the profile picture behind the row, cropped to a thin strip, under a veil of the
+// page color so the heading stays readable
+.e-row > summary.e-row-bg {
+  padding-inline: 14px;
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--e-bg) 58%, transparent),
+      color-mix(in srgb, var(--e-bg) 58%, transparent)
+    ),
+    var(--row-bg) center 55% / cover no-repeat;
 }
 
 .e-panel {
@@ -172,6 +160,11 @@ body[data-slug="index"] {
 }
 
 .e-about-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.e-about-head {
   display: flex;
   flex-direction: column;
 }
@@ -343,20 +336,12 @@ body[data-slug="index"] {
 
 // ---- phones (7.2) -------------------------------------------------------------------
 @media all and ($mobile) {
-  .e-meta {
-    flex-direction: column;
-    align-items: flex-start;
-    padding-top: 24px;
-    font-size: 14px;
-  }
-
   .e-row > summary,
   .e-go {
     gap: 12px;
     min-height: 72px;
   }
 
-  .e-th,
   .e-lab {
     display: none;
   }
@@ -371,19 +356,38 @@ body[data-slug="index"] {
     margin-left: auto;
   }
 
-  .e-about-photo {
-    padding-bottom: 0;
+  // About: a larger square photo with the name, reading and origin beside it,
+  // the introduction under both, full width
+  .e-g3.e-about {
+    grid-template-columns: 116px minmax(0, 1fr);
+    column-gap: 14px;
+    padding: 20px 14px;
+  }
+
+  .e-g3 > .e-about-photo.e-br {
+    grid-column: 1;
+    padding: 0;
+    border: 0;
 
     & img,
     & .e-ph {
-      width: 96px;
-      height: 96px;
+      width: 116px;
+      height: 116px;
     }
   }
 
-  // the About photo cell: no line under it, the text follows
-  .e-g3 > .e-about-photo.e-br {
-    border-bottom: 0;
+  .e-about-text {
+    display: contents;
+  }
+
+  .e-about-head {
+    grid-column: 2;
+    align-self: center;
+  }
+
+  .e-home .e-about-bio {
+    grid-column: 1 / -1;
+    margin-top: 16px;
   }
 
   .e-filters {
