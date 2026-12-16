@@ -117,7 +117,7 @@ const config: QuartzConfig = {
     // ja-JP: <html lang="ja"> so browsers offer their own translation (no JA/EN toggle)
     locale: "ja-JP",
     baseUrl: "ryoca-knot.github.io",
-    ignorePatterns: ["private", "templates", ".obsidian"],
+    ignorePatterns: ["private", "templates", ".obsidian", "draft"],
     defaultDateType: "modified",
     theme: {
       fontOrigin: "googleFonts",
