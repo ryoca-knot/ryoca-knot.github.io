@@ -117,6 +117,8 @@ const config: QuartzConfig = {
     // ja-JP: <html lang="ja"> so browsers offer their own translation (no JA/EN toggle)
     locale: "ja-JP",
     baseUrl: "ryoca-knot.github.io",
+    // "draft": content/draft/ は端末間で共有する下書き置き場（blog-content には入る）。
+    // これを消すと下書きが本番に公開されるので、消さないこと。
     ignorePatterns: ["private", "templates", ".obsidian", "draft"],
     defaultDateType: "modified",
     theme: {
